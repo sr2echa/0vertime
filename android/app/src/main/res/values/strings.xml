@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Overtime</string>
+    <string name="admin_disable_warning">Turning this off lets Overtime be uninstalled, and your limits with it.</string>
+    <string name="watcher_title">Overtime is keeping your limits</string>
+    <string name="watcher_text">Counting minutes in the apps you limited.</string>
+    <string name="channel_watcher">Limits running</string>
+    <string name="channel_alerts">Heads up alerts</string>
+</resources>

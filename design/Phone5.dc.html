@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+<style>
+@keyframes dealIn{from{opacity:0;transform:translateY(-22px) rotate(-6deg) scale(.94)}to{opacity:1;transform:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.9)}60%{transform:scale(1.04)}100%{opacity:1;transform:none}}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-8px) rotate(var(--r,0deg))}}
+@keyframes shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-12px)}30%{transform:translateX(10px)}45%{transform:translateX(-8px)}60%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+@keyframes fall{0%{transform:translateY(-40px) rotate(0);opacity:0}10%{opacity:1}100%{transform:translateY(900px) rotate(540deg);opacity:1}}
+@keyframes heat{0%,100%{box-shadow:0 0 0 0 rgba(214,194,142,.45)}50%{box-shadow:0 0 0 10px rgba(214,194,142,0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spinr{to{transform:rotate(-360deg)}}
+@keyframes vignette{0%{opacity:0}100%{opacity:1}}
+.ns::-webkit-scrollbar{display:none}
+button{font-family:'Geist',sans-serif}
+a{color:var(--accT)}a:hover{color:var(--accP)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:1ms!important}}
+</style>
+</helmet>
+<div style="{{ frame }}">
+  <div style="{{ bar.wrap }}"><span style="{{ bar.time }}">9:41</span><span style="{{ bar.hole }}"></span><span style="display:flex;gap:6px;font-size:17px;color:var(--ink)"><i class="ph-fill ph-cell-signal-full"></i><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-battery-full"></i></span></div>
+
+  <sc-if value="{{ showOnbHeader }}" hint-placeholder-val="{{ false }}">
+  <div style="display:flex;align-items:center;gap:14px;padding:0 20px;height:44px;flex:none">
+    <button onClick="{{ onbBack }}" style="width:44px;height:44px;margin-left:-10px;border:0;background:none;color:var(--ink);font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center"><i class="{{ backIcon }}"></i></button>
+    <div style="flex:1;height:4px;border-radius:99px;background:var(--line3);overflow:hidden"><div style="height:100%;border-radius:99px;background:var(--acc);width:{{ progress }}%;transition:width 420ms cubic-bezier(.23,1,.32,1)"></div></div>
+    <span style="font:500 13px 'Geist Mono';color:var(--mute2);width:44px;text-align:right">{{ stepLabel }}</span>
+  </div>
+  </sc-if>
+
+  <div class="ns" style="flex:1;overflow:auto;position:relative">
+
+  <sc-if value="{{ is.splash }}" hint-placeholder-val="{{ true }}">
+  <div data-screen-label="Welcome" style="{{ st.page }};padding-top:2px">
+    <div style="padding-top:8px;font:italic 400 28px 'Instrument Serif';letter-spacing:-.015em;color:var(--accT)">overtime</div>
+    <div style="flex:1;min-height:330px;display:flex;align-items:center;justify-content:center;position:relative">
+      <div style="position:absolute;width:268px;height:268px;border-radius:999px;border:1px solid var(--line2)"></div>
+      <sc-if value="{{ welcomeOrbit }}" hint-placeholder-val="{{ true }}">
+        <sc-for list="{{ orbiters }}" as="o" hint-placeholder-count="4"><div style="{{ o.wrap }}"><div style="{{ o.tile }}">{{ o.ini }}</div></div></sc-for>
+      </sc-if>
+      <div style="text-align:center"><div style="font:italic 400 64px/1 'Instrument Serif';letter-spacing:-.02em">1h 36m</div><div style="font:400 14px 'Geist';color:var(--mute);margin-top:8px">left today</div></div>
+    </div>
+    <h1 style="{{ st.h1 }}">Less screen.<br>More day.</h1>
+    <p style="{{ st.p }};margin-bottom:6px">A time limit for every app, with a quiet twist at the end of the day.</p>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ is.intro1 }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Intro 1: per app" style="{{ st.page }}">
+    <div style="{{ st.card }};margin:12px 0 22px;padding:6px 16px">
+      <sc-for list="{{ miniRows }}" as="m" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-top:{{ m.bt }}"><div style="{{ m.tile }}">{{ m.ini }}</div><div style="flex:1"><div style="font:500 15px 'Geist'">{{ m.name }}</div><div style="margin-top:6px;height:4px;border-radius:99px;background:var(--line2);overflow:hidden"><div style="{{ m.bar }}"></div></div></div><div style="font:600 13px 'Geist Mono';color:{{ m.c }}">{{ m.right }}</div></div></sc-for>
+    </div>
+    <h1 style="{{ st.h1 }}">A limit for<br>every app.</h1>
+    <p style="{{ st.p }}">Give each app its own daily time. Overtime counts it, shows you where it goes, and locks the app when it runs out.</p>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ is.intro2 }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Intro 2: optional play" style="{{ st.page }}">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 18px">
+      <div style="background:var(--acc);color:var(--onAcc);border-radius:26px;padding:18px 16px;transform:rotate(-3deg);animation:floaty 5s ease-in-out infinite;--r:-3deg"><div style="font:600 12px 'Geist Mono';letter-spacing:.06em">BONUS</div><div style="font:italic 400 46px/1 'Instrument Serif';margin-top:30px">20m</div><div style="font:italic 400 17px 'Instrument Serif';margin-top:4px">becomes 40m</div></div>
+      <div style="background:var(--s1);border:2px solid var(--line2);color:var(--ink);border-radius:26px;padding:18px 16px;transform:rotate(3deg);animation:floaty 5s ease-in-out 1s infinite;--r:3deg"><div style="font:600 12px 'Geist Mono';letter-spacing:.06em;color:var(--neg)">SPENT</div><div style="font:italic 400 46px/1 'Instrument Serif';margin-top:30px">20m</div><div style="font:italic 400 17px 'Instrument Serif';margin-top:4px;color:var(--neg)">becomes 0</div></div>
+    </div>
+    <h1 style="{{ st.h1 }}">An optional twist.</h1>
+    <p style="{{ st.p }}">Separate from your limits. If you choose, play one hand of blackjack with the time left on an app. Win and it doubles, lose and it is spent for the day. You need a free account to play, and you can pause it any time. Minutes only, never money.</p>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ is.limit }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Default limit" style="{{ st.page }}">
+    <h1 style="{{ st.h1 }}">Time per app,<br>per day.</h1>
+    <p style="{{ st.p }}">Start with one limit for every app. You can tune each app after.</p>
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <button onClick="{{ limDown }}" style="{{ st.round }}"><i class="ph-bold ph-minus"></i></button>
+        <div style="font:italic 400 68px 'Instrument Serif';min-width:190px;text-align:center;color:var(--ink)">{{ defFmt }}</div>
+        <button onClick="{{ limUp }}" style="{{ st.round }}"><i class="ph-bold ph-plus"></i></button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><sc-for list="{{ presets }}" as="p" hint-placeholder-count="4"><button onClick="{{ p.go }}" style="{{ p.style }}">{{ p.label }}</button></sc-for></div>
+      <div style="font:400 14px 'Geist';color:var(--mute2);text-align:center">{{ limitHint }}</div>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ is.apps }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Pick apps" style="{{ st.page }}">
+    <h1 style="{{ st.h1 }}">Which apps<br>count?</h1>
+    <p style="{{ st.p }}">Pick the apps you want limits on.</p>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px"><sc-for list="{{ pickApps }}" as="a" hint-placeholder-count="8"><button onClick="{{ a.go }}" style="{{ a.style }}"><span style="{{ a.tile }}">{{ a.ini }}</span><span style="font:500 12px 'Geist'">{{ a.name }}</span></button></sc-for></div>
+    <div style="font:400 14px 'Geist';color:var(--mute2);margin-top:18px;text-align:center">{{ appCount }} selected</div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ is.appLimits }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Tune each app" style="{{ st.page }}">
+    <h1 style="{{ st.h1 }}">Tune each app.</h1>
+    <p style="{{ st.p }}">Social apps might get less than a video app. Change any of these later.</p>
+    <div style="{{ st.card }};margin-top:20px;padding:4px 16px"><sc-for list="{{ tuneRows }}" as="r" hint-placeholder-count="6"><div style="display:flex;align-items:center;gap:12px;min-height:64px;border-top:{{ r.bt }}"><div style="{{ r.tile }}">{{ r.ini }}</div><div style="flex:1;font:500 15px 'Geist'">{{ r.name }}</div><button onClick="{{ r.minus }}" style="{{ st.roundS }}"><i class="ph-bold ph-minus"></i></button><span style="font:600 14px 'Geist Mono';min-width:52px;text-align:center">{{ r.val }}</span><button onClick="{{ r.plus }}" style="{{ st.roundS }}"><i class="ph-bold ph-plus"></i></button></div></sc-for></div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ is.essentials }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Always available" style="{{ st.page }}">
+    <h1 style="{{ st.h1 }}">Always<br>available.</h1>
+    <p style="{{ st.p }}">These never lock, even at zero, so limits never get in the way of real life.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px"><sc-for list="{{ essentials }}" as="e" hint-placeholder-count="6"><div style="{{ st.card }};padding:16px 14px;display:flex;flex-direction:column;gap:12px"><i class="{{ e.icon }}" style="font-size:24px;color:var(--accT)"></i><span style="font:500 15px 'Geist'">{{ e.label }}</span></div></sc-for></div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ is.permIntro }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Permissions: overview" style="{{ st.page }}">
+    <h1 style="{{ st.h1 }};white-space:pre-line">{{ perm.introTitle }}</h1>
+    <p style="{{ st.p }}">Overtime needs these to count time per app, lock apps and keep limits in place. Nothing inside your apps is read.</p>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:24px"><sc-for list="{{ permList }}" as="r" hint-placeholder-count="4"><div style="{{ st.card }};display:flex;align-items:center;gap:14px;padding:14px 16px"><div style="width:42px;height:42px;flex:none;border-radius:999px;background:var(--s1);color:var(--accT);font-size:20px;display:flex;align-items:center;justify-content:center"><i class="{{ r.icon }}"></i></div><div style="flex:1;min-width:0"><div style="font:600 15px 'Geist'">{{ r.title }}</div><div style="font:400 13px/1.35 'Geist';color:var(--mute);margin-top:2px">{{ r.sub }}</div></div><span style="color:{{ r.sColor }};font:600 12px 'Geist';display:flex;gap:5px;align-items:center"><i class="{{ r.sIcon }}"></i>{{ r.sLabel }}</span></div></sc-for></div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ is.permUsage }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Permission: usage" style="{{ st.page }}">
+    <div style="{{ st.permArt }}"><i class="ph-fill ph-hourglass-medium"></i></div>
+    <h1 style="{{ st.h1 }}">{{ perm.usageTitle }}</h1>
+    <p style="{{ st.p }}">{{ perm.usageBody }}</p>
+    <div style="margin-top:20px;display:flex;flex-direction:column;gap:10px"><sc-for list="{{ perm.usageBullets }}" as="b" hint-placeholder-count="2"><div style="display:flex;gap:12px;align-items:center;font:500 15px 'Geist';color:var(--ink)"><i class="ph-bold ph-check-circle" style="color:var(--accT);font-size:20px"></i>{{ b }}</div></sc-for></div>
+    <sc-if value="{{ denied }}" hint-placeholder-val="{{ false }}"><div style="margin-top:18px;font:500 14px/1.4 'Geist';color:var(--neg)">Overtime can't count your time without this. Turn it on to continue.</div></sc-if>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ is.permOverlay }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Permission: display over apps" style="{{ st.page }}">
+    <div style="{{ st.permArt }}"><i class="ph-fill ph-lock-key"></i></div>
+    <h1 style="{{ st.h1 }}">Show over<br>other apps.</h1>
+    <p style="{{ st.p }}">When an app hits its limit, Overtime puts a lock screen over it. Without this, nothing can lock it.</p>
+    <div style="margin-top:20px;display:flex;flex-direction:column;gap:10px"><sc-for list="{{ perm.lockBullets }}" as="b" hint-placeholder-count="2"><div style="display:flex;gap:12px;align-items:center;font:500 15px 'Geist';color:var(--ink)"><i class="ph-bold ph-check-circle" style="color:var(--accT);font-size:20px"></i>{{ b }}</div></sc-for></div>
+    <sc-if value="{{ denied }}" hint-placeholder-val="{{ false }}"><div style="margin-top:18px;font:500 14px/1.4 'Geist';color:var(--neg)">Without this, apps can't be locked. Turn it on to continue.</div></sc-if>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ is.permAdmin }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Permission: protection" style="{{ st.page }}">
+    <div style="{{ st.permArt }}"><i class="ph-fill ph-shield-check"></i></div>
+    <h1 style="{{ st.h1 }}">Keep your limits<br>in place.</h1>
+    <p style="{{ st.p }}">{{ perm.adminBody }}</p>
+    <div style="margin-top:20px;display:flex;flex-direction:column;gap:10px"><sc-for list="{{ perm.adminBullets }}" as="b" hint-placeholder-count="3"><div style="display:flex;gap:12px;align-items:flex-start;font:500 15px/1.35 'Geist';color:var(--ink)"><i class="ph-bold ph-check-circle" style="color:var(--accT);font-size:20px;flex:none;margin-top:1px"></i>{{ b }}</div></sc-for></div>
+    <sc-if value="{{ denied }}" hint-placeholder-val="{{ false }}"><div style="margin-top:18px;font:500 14px/1.4 'Geist';color:var(--neg)">Without this, Overtime can be removed in a weak moment. Turn it on to continue.</div></sc-if>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ is.permNotif }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Permission: notifications" style="{{ st.page }}">
+    <div style="{{ st.permArt }}"><i class="ph-fill ph-bell-ringing"></i></div>
+    <h1 style="{{ st.h1 }}">Gentle alerts.</h1>
+    <p style="{{ st.p }}">A heads up when an app is down to 15 minutes, so a lock never surprises you.</p>
+    <div style="background:var(--s2);border:1px solid var(--line);border-radius:22px;padding:14px 16px;margin-top:22px;display:flex;gap:12px;align-items:center"><div style="width:40px;height:40px;border-radius:12px;background:var(--acc);color:var(--onAcc);font:italic 400 23px 'Instrument Serif';display:flex;align-items:center;justify-content:center">o</div><div><div style="font:600 14px 'Geist'">Overtime</div><div style="font:400 14px 'Geist';color:var(--mute)">Instagram: 15 minutes left today.</div></div></div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ is.permCheck }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Permissions: check" style="{{ st.page }}">
+    <div style="{{ st.permArt }};margin:10px 0 22px;width:84px;height:84px;font-size:42px;border-radius:28px"><i class="{{ perm.checkIcon }}"></i></div>
+    <h1 style="{{ st.h1 }};white-space:pre-line">{{ perm.checkTitle }}</h1>
+    <p style="{{ st.p }}">{{ perm.checkBody }}</p>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:22px"><sc-for list="{{ permRows }}" as="r" hint-placeholder-count="4"><div style="{{ st.card }};display:flex;align-items:center;gap:14px;padding:14px 16px"><div style="width:42px;height:42px;flex:none;border-radius:999px;background:var(--s1);color:var(--accT);font-size:20px;display:flex;align-items:center;justify-content:center"><i class="{{ r.icon }}"></i></div><div style="flex:1;min-width:0"><div style="font:600 15px 'Geist'">{{ r.title }}</div><div style="font:400 13px/1.35 'Geist';color:var(--mute);margin-top:2px">{{ r.sub }}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><span style="color:{{ r.sColor }};font:600 12px 'Geist';display:flex;gap:5px;align-items:center"><i class="{{ r.sIcon }}"></i>{{ r.sLabel }}</span><sc-if value="{{ r.showFix }}" hint-placeholder-val="{{ false }}"><button onClick="{{ r.fix }}" style="height:30px;padding:0 14px;border-radius:99px;border:0;background:var(--acc);color:var(--onAcc);font:600 12px 'Geist';cursor:pointer">{{ r.fixLabel }}</button></sc-if></div></div></sc-for></div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ is.ready }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Ready" style="{{ st.page }};align-items:center;text-align:center">
+    <div style="width:230px;height:230px;border-radius:999px;background:var(--acc);color:var(--onAcc);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:34px 0 26px;animation:heat 4s ease-out infinite"><div style="font:italic 400 71px/1 'Instrument Serif'">{{ appCount }}</div><div style="font:italic 400 19px 'Instrument Serif';margin-top:6px">apps limited</div></div>
+    <h1 style="{{ st.h1 }}">You're set.</h1>
+    <p style="{{ st.p }};max-width:290px">Limits reset every morning at 6:00 am. Tap any app to see its usage and change its limit.</p>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ is.home }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Apps" style="padding:6px 24px 22px;animation:fadeUp 360ms cubic-bezier(.23,1,.32,1) both">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;padding-top:6px">
+      <div><div style="font:500 14px 'Geist';color:var(--mute2)">Tuesday</div><div style="font:italic 400 34px 'Instrument Serif';letter-spacing:-.015em">Today</div></div>
+      <button onClick="{{ goSettings }}" aria-label="Settings" style="{{ st.profile }}"><sc-if value="{{ acct }}" hint-placeholder-val="{{ false }}"><span>{{ profileInitial }}</span></sc-if><sc-if value="{{ noAcct }}" hint-placeholder-val="{{ true }}"><i class="ph-bold ph-user" style="font-size:18px"></i></sc-if></button>
+    </div>
+    <div style="margin:36px 0 34px"><div style="font:italic 400 80px/1 'Instrument Serif';letter-spacing:-.02em">{{ leftFmt }}</div><div style="font:400 15px 'Geist';color:var(--mute);margin-top:8px">left across {{ appCount }} apps. {{ usedFmt }} used.</div></div>
+    <sc-for list="{{ appRows }}" as="r" hint-placeholder-count="6">
+      <button onClick="{{ r.go }}" style="width:100%;display:flex;align-items:center;gap:14px;padding:15px 0;border:0;border-top:1px solid var(--line3);background:none;color:var(--ink);text-align:left;cursor:pointer;transition:transform 140ms cubic-bezier(.23,1,.32,1)" style-active="transform:scale(.985)">
+        <div style="{{ r.tile }}">{{ r.ini }}</div>
+        <div style="flex:1;min-width:0"><div style="font:500 16px 'Geist'">{{ r.name }}</div><div style="margin-top:9px;height:3px;border-radius:99px;background:var(--line2);overflow:hidden"><div style="{{ r.bar }}"></div></div></div>
+        <span style="font:500 13px 'Geist Mono';color:{{ r.rc }};min-width:64px;text-align:right">{{ r.right }}</span>
+      </button>
+    </sc-for>
+    <div style="display:flex;justify-content:center;gap:22px;margin-top:22px"><button onClick="{{ simulate }}" style="border:0;background:none;color:var(--mute2);font:500 12px 'Geist';cursor:pointer;text-decoration:underline">Demo: use 15m</button><button onClick="{{ goWarn }}" style="border:0;background:none;color:var(--mute2);font:500 12px 'Geist';cursor:pointer;text-decoration:underline">Demo: 15m warning</button></div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ is.app }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="App detail" style="padding:2px 24px 28px;animation:fadeUp 360ms cubic-bezier(.23,1,.32,1) both">
+    <button onClick="{{ goHome }}" style="height:44px;border:0;background:none;color:var(--mute2);font:500 15px 'Geist';cursor:pointer;padding:0;display:flex;align-items:center;gap:6px"><i class="{{ backIcon }}"></i>Apps</button>
+    <div style="display:flex;align-items:center;gap:14px"><div style="{{ ca.tileBig }}">{{ ca.ini }}</div><div style="font:italic 400 36px 'Instrument Serif';letter-spacing:-.015em">{{ ca.name }}</div></div>
+    <div style="margin-top:26px;display:flex;align-items:baseline;gap:10px"><span style="font:italic 400 62px/1 'Instrument Serif';color:{{ ca.leftColor }}">{{ ca.leftFmt }}</span><span style="font:400 15px 'Geist';color:var(--mute)">left of {{ ca.limitFmt }}</span></div>
+    <div style="height:4px;border-radius:99px;background:var(--line2);overflow:hidden;margin-top:14px"><div style="{{ ca.bar }}"></div></div>
+
+    <div style="font:italic 400 20px 'Instrument Serif';margin:32px 0 10px">Last 7 days</div>
+    <div style="position:relative;height:150px">
+      <div style="position:absolute;left:0;right:0;bottom:{{ ca.limitLine }}px;border-top:1px dashed var(--line2)"></div>
+      <div style="position:absolute;right:0;bottom:{{ ca.limitLabelY }}px;font:500 11px 'Geist';color:var(--mute2)">limit</div>
+      <div style="position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:space-between"><sc-for list="{{ ca.week }}" as="d" hint-placeholder-count="7"><div style="display:flex;flex-direction:column;align-items:center;gap:8px;flex:1"><div style="{{ d.style }}"></div><div style="font:500 12px 'Geist';color:var(--mute2)">{{ d.day }}</div></div></sc-for></div>
+    </div>
+
+    <div style="font:italic 400 20px 'Instrument Serif';margin:30px 0 10px">When you use it</div>
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;height:84px"><sc-for list="{{ ca.hours }}" as="h" hint-placeholder-count="12"><div style="{{ h.style }}"></div></sc-for></div>
+    <div style="display:flex;justify-content:space-between;font:500 11px 'Geist';color:var(--mute2);margin-top:8px"><span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span></div>
+    <div style="font:400 14px 'Geist';color:var(--mute);margin-top:10px">Busiest in the {{ ca.peak }}.</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line3)"><sc-for list="{{ ca.facts }}" as="f" hint-placeholder-count="3"><div><div style="font:400 12px 'Geist';color:var(--mute2)">{{ f.l }}</div><div style="font:600 17px 'Geist Mono';margin-top:6px">{{ f.v }}</div></div></sc-for></div>
+
+    <div style="font:italic 400 20px 'Instrument Serif';margin:32px 0 4px">Limit</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;height:66px;border-top:1px solid var(--line3)"><span style="font:500 16px 'Geist'">Daily limit</span><span style="display:flex;align-items:center;gap:8px"><button onClick="{{ ca.minus }}" style="{{ st.roundS }}"><i class="ph-bold ph-minus"></i></button><span style="font:600 15px 'Geist Mono';min-width:62px;text-align:center">{{ ca.limitFmt }}</span><button onClick="{{ ca.plus }}" style="{{ ca.plusStyle }}"><i class="ph-bold ph-plus"></i></button></span></div>
+    <sc-if value="{{ ca.locked }}" hint-placeholder-val="{{ false }}"><div style="font:400 13px/1.4 'Geist';color:var(--neg);padding-bottom:14px">Locked for today. A limit can only go up while there is time left.</div></sc-if>
+    <div style="padding:14px 0;border-top:1px solid var(--line3)"><div style="font:500 16px 'Geist';margin-bottom:10px">Applies on</div><div style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{ ca.days }}" as="d" hint-placeholder-count="3"><button onClick="{{ d.go }}" style="{{ d.style }}">{{ d.label }}</button></sc-for></div></div>
+    <sc-for list="{{ ca.toggles }}" as="t" hint-placeholder-count="2"><div onClick="{{ t.go }}" style="display:flex;align-items:center;justify-content:space-between;min-height:64px;border-top:1px solid var(--line3);cursor:pointer;gap:14px"><div><div style="font:500 16px 'Geist'">{{ t.label }}</div><div style="font:400 13px 'Geist';color:var(--mute2);margin-top:2px">{{ t.sub }}</div></div><div style="{{ t.track }}"><div style="{{ t.knob }}"></div></div></div></sc-for>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ is.warn }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="15 minutes left" style="{{ st.page }};align-items:center;text-align:center">
+    <div style="{{ ca.tileBig }};margin-top:32px">{{ ca.ini }}</div>
+    <div style="font:italic 400 120px/1 'Instrument Serif';letter-spacing:-.025em;margin-top:22px;color:var(--ink);flex:none">{{ ca.leftShort }}</div>
+    <div style="font:500 16px 'Geist';color:var(--mute);margin-top:8px;flex:none;white-space:nowrap">left on {{ ca.name }} today</div>
+    <p style="{{ st.p }};max-width:280px;flex:none">It locks at zero and opens again at 6:00 am. Calls, maps and messages stay on.</p>
+    <div style="flex:1;min-height:30px"></div>
+    <button onClick="{{ goHome }}" style="{{ st.btnP }};width:100%">Okay</button>
+    <button onClick="{{ goAppDetail }}" style="{{ st.btnG }}">Change this limit</button>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ is.locked }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="App locked" style="{{ st.page }};align-items:center;text-align:center">
+    <div style="width:150px;height:150px;border-radius:999px;border:1px solid var(--line2);margin-top:96px;display:flex;align-items:center;justify-content:center;font-size:52px;color:var(--accT)"><i class="ph-bold ph-lock-simple"></i></div>
+    <h1 style="{{ st.h1 }};margin-top:34px">{{ ca.name }} is<br>locked.</h1>
+    <p style="{{ st.p }};max-width:280px">Back at 6:00 am. Calls, maps and messages still work.</p>
+    <div style="font:500 14px 'Geist Mono';color:var(--mute2);margin-top:18px">Opens in 8h 19m</div>
+    <div style="flex:1;min-height:20px"></div>
+    <button onClick="{{ goHome }}" style="{{ st.btnP }};width:100%">Back to home</button>
+    <button onClick="{{ newDay }}" style="{{ st.btnG }}">Demo: start a new day</button>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ is.playIntro }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Play: intro" style="{{ st.page }}">
+    <div style="font:italic 400 28px 'Instrument Serif';letter-spacing:-.015em;padding-top:0;flex:none">Play</div>
+    <div style="height:96px;position:relative;margin:4px 0 4px;flex:none">
+      <div style="position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:999px;background:radial-gradient(closest-side,var(--f1),var(--f3));box-shadow:0 0 0 1px var(--line2)"></div>
+      <div style="{{ st.fanS1 }}"><div style="font:italic 400 20px/1 'Instrument Serif'">K</div><div style="font-size:12px">&#9829;&#xFE0E;</div></div>
+      <div style="{{ st.fanS2 }}"><div style="font:italic 400 20px/1 'Instrument Serif'">A</div><div style="font-size:12px">&#9824;&#xFE0E;</div></div>
+    </div>
+    <h1 style="{{ st.h1 }};font-size:32px">Play with the time left on an app.</h1>
+    <p style="{{ st.p }};font-size:14.5px;margin-top:8px">Optional and separate from your limits. Win a hand and that app's time doubles. Lose and it is spent for the day.</p>
+    <div style="{{ st.card }};margin-top:12px;padding:13px 14px;display:flex;flex-direction:column;gap:9px"><sc-for list="{{ ruleList }}" as="r" hint-placeholder-count="4"><div style="display:flex;gap:10px;font:400 13px/1.35 'Geist';color:var(--ink2)"><i class="{{ r.icon }}" style="color:var(--accT);font-size:18px;flex:none"></i><span>{{ r.text }}</span></div></sc-for></div>
+    <div style="font:400 12px/1.4 'Geist';color:var(--mute2);margin-top:10px;text-wrap:pretty">A free account tracks results, joins the pool and lets you follow friends. App limits work without one.</div>
+    <div style="flex:1;min-height:10px"></div>
+    <button onClick="{{ goAccount }}" style="{{ st.btnP }}">Create free account</button>
+    <button onClick="{{ goHome }}" style="{{ st.btnG }}">Not now</button>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ is.account }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Create account" style="{{ st.page }}">
+    <div><button onClick="{{ goPlayIntro }}" style="height:44px;border:0;background:none;color:var(--mute2);font:500 15px 'Geist';cursor:pointer;padding:0;display:flex;align-items:center;gap:6px"><i class="{{ backIcon }}"></i>Back</button></div>
+    <h1 style="{{ st.h1 }};margin-top:10px">Create your<br>account.</h1>
+    <p style="{{ st.p }}">Used for your results, the pool and friends. Nothing changes for your app limits.</p>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:22px">
+      <button onClick="{{ acctProvider }}" style="{{ st.btnS }};display:flex;align-items:center;justify-content:center;gap:10px;font:600 16px 'Geist'"><i class="{{ providerIcon }}" style="font-size:20px"></i>{{ providerLabel }}</button>
+      <button onClick="{{ acctProvider }}" style="{{ st.btnS }};display:flex;align-items:center;justify-content:center;gap:10px;font:600 16px 'Geist'"><i class="ph-bold ph-envelope-simple" style="font-size:20px"></i>Continue with email</button>
+    </div>
+    <div style="margin-top:24px;font:600 13px 'Geist';color:var(--mute2)">Display name</div>
+    <input value="{{ handle }}" onChange="{{ setHandle }}" maxlength="14" style="margin-top:8px;height:60px;border-radius:20px;border:2px solid var(--acc);background:var(--s1);color:var(--ink);font:italic 400 27px 'Instrument Serif';padding:0 18px;outline:none;width:100%;box-sizing:border-box">
+    <div style="font:400 13px 'Geist';color:var(--mute2);margin-top:8px">Shown to friends and on the pool board. A nickname works best.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><sc-for list="{{ handleIdeas }}" as="h" hint-placeholder-count="4"><button onClick="{{ h.go }}" style="{{ h.style }}">{{ h.label }}</button></sc-for></div>
+    <div style="flex:1;min-height:18px"></div>
+    <button onClick="{{ createAcct }}" style="{{ st.btnP }}">Create account</button>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ is.play }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Play hub" style="padding:6px 24px 22px;animation:fadeUp 360ms cubic-bezier(.23,1,.32,1) both">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:6px"><div style="font:italic 400 34px 'Instrument Serif';letter-spacing:-.015em">Play</div><button onClick="{{ goSettings }}" aria-label="Settings" style="{{ st.profile }}"><sc-if value="{{ acct }}" hint-placeholder-val="{{ false }}"><span>{{ profileInitial }}</span></sc-if><sc-if value="{{ noAcct }}" hint-placeholder-val="{{ true }}"><i class="ph-bold ph-user" style="font-size:18px"></i></sc-if></button></div>
+    <div style="display:flex;gap:24px;margin-top:14px;border-bottom:1px solid var(--line3)"><sc-for list="{{ playTabs }}" as="t" hint-placeholder-count="3"><button onClick="{{ t.go }}" style="{{ t.style }}">{{ t.label }}</button></sc-for></div>
+
+    <sc-if value="{{ tabOverview }}" hint-placeholder-val="{{ true }}">
+      <div style="{{ pauseCard }}"><i class="ph-bold ph-hand-palm" style="font-size:24px;color:var(--accT);flex:none"></i><div style="flex:1"><div style="font:italic 400 21px 'Instrument Serif'">{{ pauseTitle }}</div><div style="font:400 13px/1.4 'Geist';color:var(--mute);margin-top:2px">{{ pauseSub }}</div></div><button onClick="{{ goCool }}" style="height:38px;padding:0 16px;border-radius:99px;border:0;background:var(--acc);color:var(--onAcc);font:600 13px 'Geist';cursor:pointer;flex:none">{{ pauseBtn }}</button></div>
+      <button onClick="{{ goPlayBet }}" style="{{ playBtn }}"><span style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left"><span style="font:italic 400 23px 'Instrument Serif'">{{ playTitle }}</span><span style="font:500 12.5px 'Geist';opacity:.8">{{ playSub }}</span></span><i class="ph-bold ph-arrow-right" style="font-size:20px"></i></button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;margin-top:30px">
+        <div><div style="font:400 13px 'Geist';color:var(--mute2)">Saved this week</div><div style="font:italic 400 42px/1.1 'Instrument Serif';margin-top:4px">{{ savedFmt }}</div></div>
+        <div><div style="font:400 13px 'Geist';color:var(--mute2)">Net from hands</div><div style="font:italic 400 42px/1.1 'Instrument Serif';margin-top:4px;color:{{ netColor }}">{{ netFmt }}</div></div>
+      </div>
+      <div style="font:400 13px 'Geist';color:var(--mute2);margin:28px 0 10px">Minutes saved per day</div>
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;height:104px"><sc-for list="{{ savedBars }}" as="d" hint-placeholder-count="7"><div style="display:flex;flex-direction:column;align-items:center;gap:8px;flex:1"><div style="{{ d.style }}"></div><div style="font:500 12px 'Geist';color:var(--mute2)">{{ d.day }}</div></div></sc-for></div>
+      <div style="font:italic 400 20px 'Instrument Serif';margin:28px 0 4px">Hands today <span style="font:500 13px 'Geist';color:var(--mute2)">{{ handsFmt }}</span></div>
+      <sc-if value="{{ noHistory }}" hint-placeholder-val="{{ false }}"><div style="font:400 15px/1.5 'Geist';color:var(--mute2);padding:10px 0">No hands yet today.</div></sc-if>
+      <sc-for list="{{ history }}" as="h" hint-placeholder-count="0"><div style="display:flex;justify-content:space-between;padding:12px 0;font:400 15px 'Geist';border-top:1px solid var(--line3)"><span style="color:var(--ink2)">{{ h.t }}</span><span style="font-family:'Geist Mono';color:{{ h.c }}">{{ h.v }}</span></div></sc-for>
+    </sc-if>
+
+    <sc-if value="{{ tabPool }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;gap:6px;margin-top:18px"><sc-for list="{{ models }}" as="m" hint-placeholder-count="2"><button onClick="{{ m.go }}" style="{{ m.style }}">{{ m.label }}</button></sc-for></div>
+      <div style="margin-top:26px;font:400 13px 'Geist';color:var(--mute2)">{{ model.title }}</div>
+      <div style="font:italic 400 76px/1.05 'Instrument Serif';letter-spacing:-.02em;margin-top:2px">{{ poolFmt }}</div>
+      <div style="font:400 14.5px/1.5 'Geist';color:var(--mute);margin-top:10px;text-wrap:pretty">{{ model.body }}</div>
+      <div style="display:flex;gap:34px;margin-top:18px"><div><div style="font:400 13px 'Geist';color:var(--mute2)">{{ model.aLabel }}</div><div style="font:600 17px 'Geist Mono';margin-top:4px">{{ model.aVal }}</div></div><div><div style="font:400 13px 'Geist';color:var(--mute2)">{{ model.bLabel }}</div><div style="font:600 17px 'Geist Mono';margin-top:4px;color:var(--accT)">{{ model.bVal }}</div></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:32px 0 8px"><div style="font:italic 400 20px 'Instrument Serif'">Focus board</div><div style="display:flex;gap:6px"><sc-for list="{{ boardFilters }}" as="b" hint-placeholder-count="2"><button onClick="{{ b.go }}" style="{{ b.style }}">{{ b.label }}</button></sc-for></div></div>
+      <sc-for list="{{ leaders }}" as="l" hint-placeholder-count="6"><div style="{{ l.style }}"><span style="font:italic 400 20px 'Instrument Serif';width:24px;color:{{ l.rc }}">{{ l.rank }}</span><span style="flex:1;font:italic 400 19px 'Instrument Serif'">{{ l.name }}</span><span style="font:500 13px 'Geist Mono';color:{{ l.c }}">{{ l.net }}</span></div></sc-for>
+    </sc-if>
+
+    <sc-if value="{{ tabFriends }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:22px 0 6px"><div style="font:italic 400 20px 'Instrument Serif'">Following</div><button onClick="{{ shareInvite }}" style="height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:none;color:var(--ink);font:600 13px 'Geist';cursor:pointer;display:flex;align-items:center;gap:6px"><i class="ph-bold ph-user-plus"></i>{{ inviteLabel }}</button></div>
+      <sc-if value="{{ noFriends }}" hint-placeholder-val="{{ false }}"><div style="font:400 15px/1.5 'Geist';color:var(--mute2);padding:10px 0">You are not following anyone yet.</div></sc-if>
+      <sc-for list="{{ friendRows }}" as="f" hint-placeholder-count="3">
+        <button onClick="{{ f.go }}" style="width:100%;display:flex;align-items:center;gap:14px;padding:13px 0;border:0;border-top:1px solid var(--line3);background:none;color:var(--ink);text-align:left;cursor:pointer"><span style="{{ st.avatar }}">{{ f.ini }}</span><span style="flex:1"><span style="display:block;font:italic 400 21px 'Instrument Serif'">{{ f.name }}</span><span style="display:block;font:400 13px 'Geist';color:var(--mute2);margin-top:1px">Saved {{ f.saved }} this week</span></span><span style="text-align:right"><span style="display:block;font:600 14px 'Geist Mono';color:{{ f.c }}">{{ f.net }}</span><span style="display:block;font:400 11px 'Geist';color:var(--mute2);margin-top:2px">from hands</span></span></button>
+      </sc-for>
+      <div style="font:italic 400 20px 'Instrument Serif';margin:28px 0 6px">Suggested</div>
+      <sc-for list="{{ suggestRows }}" as="f" hint-placeholder-count="2"><div style="display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid var(--line3)"><span style="{{ st.avatar }}">{{ f.ini }}</span><span style="flex:1"><span style="display:block;font:italic 400 21px 'Instrument Serif'">{{ f.name }}</span><span style="display:block;font:400 13px 'Geist';color:var(--mute2)">Saved {{ f.saved }} this week</span></span><button onClick="{{ f.follow }}" style="height:36px;padding:0 16px;border-radius:99px;border:0;background:var(--acc);color:var(--onAcc);font:600 13px 'Geist';cursor:pointer">Follow</button></div></sc-for>
+      <div style="font:400 13px/1.4 'Geist';color:var(--mute2);margin-top:14px;text-wrap:pretty">Friends see your saved minutes and your net from hands. Nothing else.</div>
+    </sc-if>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ is.friend }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Friend" style="padding:2px 22px 24px;animation:fadeUp 360ms cubic-bezier(.23,1,.32,1) both">
+    <button onClick="{{ goFriends }}" style="height:44px;border:0;background:none;color:var(--mute2);font:500 15px 'Geist';cursor:pointer;padding:0;display:flex;align-items:center;gap:6px"><i class="{{ backIcon }}"></i>Friends</button>
+    <div style="display:flex;align-items:center;gap:16px;margin-top:2px"><span style="{{ st.avatar }};width:64px;height:64px;font-size:30px">{{ fr.ini }}</span><div style="flex:1"><div style="font:italic 400 34px 'Instrument Serif'">{{ fr.name }}</div><div style="font:400 14px 'Geist';color:var(--mute2)">{{ fr.sub }}</div></div><button onClick="{{ fr.toggle }}" style="{{ fr.btn }}">{{ fr.btnLabel }}</button></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px">
+      <div style="background:var(--acc);color:var(--onAcc);border-radius:24px;padding:16px"><div style="font:600 13px 'Geist'">Saved this week</div><div style="font:italic 400 36px 'Instrument Serif';margin-top:4px">{{ fr.saved }}</div></div>
+      <div style="{{ st.card }}"><div style="font:600 13px 'Geist';color:var(--mute2)">Net from hands</div><div style="font:italic 400 36px 'Instrument Serif';margin-top:4px;color:{{ fr.c }}">{{ fr.net }}</div></div>
+    </div>
+    <div style="{{ st.card }};margin-top:10px;padding:16px 16px 12px"><div style="font:500 14px 'Geist'">Minutes saved per day</div><div style="display:flex;align-items:flex-end;justify-content:space-between;height:110px;margin-top:12px"><sc-for list="{{ fr.bars }}" as="d" hint-placeholder-count="7"><div style="display:flex;flex-direction:column;align-items:center;gap:8px;flex:1"><div style="{{ d.style }}"></div><div style="font:500 12px 'Geist';color:var(--mute2)">{{ d.day }}</div></div></sc-for></div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px"><div style="{{ st.card }}"><div style="font:400 13px 'Geist';color:var(--mute2)">Under limits</div><div style="font:600 18px 'Geist Mono';margin-top:6px">{{ fr.under }}</div></div><div style="{{ st.card }}"><div style="font:400 13px 'Geist';color:var(--mute2)">Hand record</div><div style="font:600 18px 'Geist Mono';margin-top:6px">{{ fr.record }}</div></div></div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ is.bet }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Hand: commit" style="min-height:100%;display:flex;flex-direction:column;padding:2px 16px 16px;box-sizing:border-box;animation:fadeUp 360ms cubic-bezier(.23,1,.32,1) both">
+    <div style="display:flex;align-items:center;gap:2px;height:48px">
+      <button onClick="{{ goPlay }}" style="width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:22px;cursor:pointer"><i class="{{ backIcon }}"></i></button>
+      <div style="flex:1;font:italic 400 23px 'Instrument Serif'">Play a hand</div>
+    </div>
+    <div style="font:500 13px 'Geist';color:var(--mute2);margin:6px 8px 8px">Play with</div>
+    <div class="ns" style="display:flex;gap:8px;overflow-x:auto;padding:0 8px 4px"><sc-for list="{{ pickPlay }}" as="p" hint-placeholder-count="4"><button onClick="{{ p.go }}" style="{{ p.style }}"><span style="font:600 14px 'Geist'">{{ p.name }}</span><span style="font:500 12px 'Geist Mono';opacity:.85">{{ p.sub }}</span></button></sc-for></div>
+    <div style="{{ st.felt }};margin-top:12px">
+      <div style="font:500 13px 'Geist';color:var(--gold);text-align:center">Minutes to commit</div>
+      <div style="height:124px;position:relative;margin:10px 0 4px;display:flex;align-items:flex-end;justify-content:center"><sc-for list="{{ stack }}" as="c" hint-placeholder-count="3"><div style="{{ c.style }}"></div></sc-for></div>
+      <div style="text-align:center;font:italic 400 58px/1 'Instrument Serif';color:#ece9de">{{ stakeFmt }}</div>
+      <div style="display:flex;justify-content:center;gap:10px;margin-top:12px"><div style="background:var(--gold);color:#17190f;border-radius:99px;padding:8px 14px;font:700 14px 'Geist Mono'">Becomes {{ winTo }}</div><div style="background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.18);color:#f0b9aa;border-radius:99px;padding:8px 14px;font:700 14px 'Geist Mono'">Lose {{ stakeFmt }}</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px"><sc-for list="{{ chips }}" as="ch" hint-placeholder-count="3"><button onClick="{{ ch.go }}" style="{{ ch.style }}"><span style="font:italic 400 25px 'Instrument Serif'">{{ ch.label }}</span><span style="font:500 12px 'Geist Mono'">{{ ch.sub }}</span></button></sc-for></div>
+    <button onClick="{{ deal }}" style="{{ dealStyle }}">{{ dealLabel }}</button>
+    <div style="text-align:center;font:400 12px 'Geist';color:var(--mute2);margin-top:10px">Minutes only. No money involved.</div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ is.hand }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Hand: your move" style="min-height:100%;display:flex;flex-direction:column;padding:2px 16px 16px;box-sizing:border-box">
+    <div style="display:flex;align-items:center;height:48px;padding:0 6px"><div style="flex:1;font:italic 400 23px 'Instrument Serif'">{{ playTitle2 }}</div><div style="font:600 13px 'Geist Mono';background:var(--acc);color:var(--onAcc);border-radius:99px;padding:8px 12px">{{ stakeFmt }} on {{ playAppName }}</div></div>
+    <div style="{{ st.felt }};flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:16px">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:10px"><div style="font:600 13px 'Geist';color:#f1e7c9">{{ dealerLabel }}</div><div style="display:flex;gap:8px;min-height:104px"><sc-for list="{{ dealerCards }}" as="c" hint-placeholder-count="2"><div style="{{ c.style }}"><div style="font:italic 400 27px/1 'Instrument Serif'">{{ c.rank }}</div><div style="font-size:16px;line-height:1">{{ c.suit }}</div><div style="position:absolute;right:8px;bottom:4px;font-size:34px;line-height:1">{{ c.suit }}</div></div></sc-for></div></div>
+      <div style="text-align:center;font:500 13px 'Geist';color:var(--gold);height:20px">{{ centerText }}</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:10px"><div style="display:flex;gap:8px;min-height:104px"><sc-for list="{{ playerCards }}" as="c" hint-placeholder-count="2"><div style="{{ c.style }}"><div style="font:italic 400 27px/1 'Instrument Serif'">{{ c.rank }}</div><div style="font-size:16px;line-height:1">{{ c.suit }}</div><div style="position:absolute;right:8px;bottom:4px;font-size:34px;line-height:1">{{ c.suit }}</div></div></sc-for></div><div style="font:700 15px 'Geist Mono';color:#ece9de;background:rgba(0,0,0,.35);border-radius:99px;padding:6px 14px">{{ playerLabel }}</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px"><button onClick="{{ hit }}" style="{{ st.btnP }}">Hit</button><button onClick="{{ stand }}" style="{{ st.btnS }}">Stand</button></div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ is.win }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Result: win" style="min-height:100%;position:relative;overflow:hidden;background:var(--acc);color:var(--onAcc);display:flex;flex-direction:column;padding:6px 24px 24px;box-sizing:border-box;text-align:center">
+    <sc-for list="{{ confetti }}" as="c" hint-placeholder-count="0"><div style="{{ c.style }}"></div></sc-for>
+    <div style="font:700 13px 'Geist Mono';letter-spacing:.12em;margin-top:34px">BONUS MINUTES</div>
+    <div style="font:italic 400 146px/.9 'Instrument Serif';letter-spacing:-.025em;margin-top:30px;animation:pop 520ms cubic-bezier(.23,1,.32,1) both">+{{ stakeShort }}</div>
+    <h1 style="font:italic 400 39px/1.05 'Instrument Serif';letter-spacing:-.015em;margin:26px 0 0">{{ winLine }}</h1>
+    <p style="font:500 16px/1.45 'Geist';margin:12px auto 0;max-width:300px">{{ winEquiv }}</p>
+    <div style="font:italic 400 21px 'Instrument Serif';margin-top:16px;opacity:.85">A good place to stop.</div>
+    <div style="flex:1;min-height:20px"></div>
+    <div style="background:var(--onAcc);color:var(--ink);border-radius:24px;padding:14px 18px;display:flex;justify-content:space-between;font:600 15px 'Geist'"><span>{{ playAppName }} left today</span><span style="font-family:'Geist Mono'">{{ playLeftFmt }}</span></div>
+    <button onClick="{{ resDone }}" style="{{ st.btnDark }}">Back to Play</button>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ is.lose }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Result: lose" style="min-height:100%;position:relative;overflow:hidden;background:var(--bg2);color:var(--ink);display:flex;flex-direction:column;padding:6px 24px 24px;box-sizing:border-box;text-align:center">
+    <div style="position:absolute;inset:0;background:radial-gradient(90% 60% at 50% 100%,rgba(224,165,149,.2),rgba(224,165,149,0));pointer-events:none;animation:vignette 900ms ease both"></div>
+    <div style="font:700 13px 'Geist Mono';letter-spacing:.12em;margin-top:34px;color:var(--neg);position:relative">SPENT</div>
+    <div style="font:italic 400 146px/.9 'Instrument Serif';letter-spacing:-.025em;margin-top:30px;color:transparent;-webkit-text-stroke:1.5px var(--neg);position:relative;animation:shake 600ms cubic-bezier(.36,.07,.19,.97) both">-{{ stakeShort }}</div>
+    <h1 style="font:italic 400 39px/1.05 'Instrument Serif';letter-spacing:-.015em;margin:26px 0 0;position:relative">{{ loseLine }}</h1>
+    <p style="font:500 16px/1.45 'Geist';margin:12px auto 0;max-width:300px;color:var(--mute);position:relative">{{ loseEquiv }}</p>
+    <div style="flex:1;min-height:20px"></div>
+    <div style="background:var(--s1);border:1px solid var(--line);border-radius:24px;padding:14px 18px;display:flex;justify-content:space-between;font:600 15px 'Geist';position:relative"><span>{{ playAppName }} left today</span><span style="font-family:'Geist Mono';color:var(--neg)">{{ playLeftFmt }}</span></div>
+    <button onClick="{{ resDone }}" style="{{ st.btnP }};margin-top:12px;position:relative">Back to Play</button>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ is.cooloff }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Pause play" style="{{ st.page }}">
+    <div><button onClick="{{ goPlay }}" style="height:44px;border:0;background:none;color:var(--mute2);font:500 15px 'Geist';cursor:pointer;padding:0;display:flex;align-items:center;gap:6px"><i class="{{ backIcon }}"></i>Play</button></div>
+    <h1 style="{{ st.h1 }};margin-top:14px">Pause<br>play.</h1>
+    <p style="{{ st.p }}">Turn play off for a while. Your app limits keep working exactly as they do now, you just can't play a hand. No early exits.</p>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:22px"><sc-for list="{{ coolOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.go }}" style="{{ o.style }}"><span style="font:italic 400 23px 'Instrument Serif'">{{ o.label }}</span><span style="font:400 13px 'Geist';opacity:.8">{{ o.sub }}</span></button></sc-for></div>
+    <sc-if value="{{ coolSet }}" hint-placeholder-val="{{ false }}"><div style="margin-top:16px;font:500 14px/1.4 'Geist';color:var(--accT)">Play is paused for {{ coolLabel }}. It reopens on its own.</div></sc-if>
+    <div style="flex:1;min-height:16px"></div>
+    <div style="font:400 13px/1.45 'Geist';color:var(--mute2);text-align:center;text-wrap:pretty">If gambling is hard to stop, free confidential support is available: 1-800-GAMBLER (US) or ncpgambling.org.</div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ is.settings }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Settings" style="padding:6px 22px 22px;animation:fadeUp 360ms cubic-bezier(.23,1,.32,1) both">
+    <button onClick="{{ settingsBack }}" style="height:44px;border:0;background:none;color:var(--mute2);font:500 15px 'Geist';cursor:pointer;padding:0;display:flex;align-items:center;gap:6px"><i class="{{ backIcon }}"></i>Back</button><div style="font:italic 400 34px 'Instrument Serif';letter-spacing:-.015em">Settings</div>
+    <div style="{{ st.card }};margin-top:14px;padding:4px 16px">
+      <div style="display:flex;align-items:center;justify-content:space-between;min-height:62px"><span style="font:500 16px 'Geist'">Appearance</span><span style="display:flex;background:var(--s1);border-radius:99px;padding:3px;gap:2px"><sc-for list="{{ themes }}" as="m" hint-placeholder-count="2"><button onClick="{{ m.go }}" style="{{ m.style }}">{{ m.label }}</button></sc-for></span></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;min-height:62px;border-top:1px solid var(--line3);gap:10px"><span style="font:500 16px 'Geist'">Accent</span><span style="display:flex;gap:9px"><sc-for list="{{ swatches }}" as="s" hint-placeholder-count="6"><button title="{{ s.name }}" aria-label="{{ s.name }}" onClick="{{ s.go }}" style="{{ s.style }}"></button></sc-for></span></div>
+      <sc-for list="{{ toggles }}" as="t" hint-placeholder-count="2"><div onClick="{{ t.go }}" style="display:flex;align-items:center;justify-content:space-between;min-height:62px;border-top:1px solid var(--line3);cursor:pointer;gap:14px"><div><div style="font:500 16px 'Geist'">{{ t.label }}</div><div style="font:400 13px 'Geist';color:var(--mute2);margin-top:2px">{{ t.sub }}</div></div><div style="{{ t.track }}"><div style="{{ t.knob }}"></div></div></div></sc-for>
+    </div>
+    <div style="font:italic 400 19px 'Instrument Serif';margin:22px 0 8px">Protection</div>
+    <div style="{{ st.card }};padding:4px 16px">
+      <div onClick="{{ goPermCheck }}" style="display:flex;align-items:center;justify-content:space-between;min-height:62px;cursor:pointer;gap:12px"><div><div style="font:500 16px 'Geist'">Permissions</div><div style="font:400 13px 'Geist';color:{{ permSumColor }};margin-top:2px">{{ permSummary }}</div></div><i class="ph-bold ph-caret-right" style="color:var(--mute2)"></i></div>
+      <div onClick="{{ goPermCheck }}" style="display:flex;align-items:center;justify-content:space-between;min-height:62px;border-top:1px solid var(--line3);cursor:pointer;gap:12px"><div><div style="font:500 16px 'Geist'">Uninstall protection</div><div style="font:400 13px/1.35 'Geist';color:var(--mute2);margin-top:2px">{{ adminSub }}</div></div><i class="ph-bold ph-caret-right" style="color:var(--mute2)"></i></div>
+    </div>
+    <div style="font:italic 400 19px 'Instrument Serif';margin:22px 0 8px">Account</div>
+    <div style="{{ st.card }};padding:4px 16px"><div onClick="{{ acctRow }}" style="display:flex;align-items:center;justify-content:space-between;min-height:62px;cursor:pointer;gap:12px"><div><div style="font:500 16px 'Geist'">{{ acctTitle }}</div><div style="font:400 13px/1.35 'Geist';color:var(--mute2);margin-top:2px">{{ acctSub }}</div></div><i class="ph-bold ph-caret-right" style="color:var(--mute2)"></i></div></div>
+    <div style="font:italic 400 19px 'Instrument Serif';margin:22px 0 8px">Responsible play</div>
+    <div style="{{ st.card }};padding:4px 16px">
+      <div onClick="{{ cycleCap }}" style="display:flex;align-items:center;justify-content:space-between;min-height:62px;cursor:pointer"><span style="font:500 16px 'Geist'">Hands per day</span><span style="font:600 14px 'Geist Mono';color:var(--accT)">{{ capLabel }}</span></div>
+      <div onClick="{{ goCool }}" style="display:flex;align-items:center;justify-content:space-between;min-height:62px;border-top:1px solid var(--line3);cursor:pointer;gap:12px"><div><div style="font:500 16px 'Geist'">Pause play</div><div style="font:400 13px 'Geist';color:var(--mute2);margin-top:2px">Also on the Play page</div></div><i class="ph-bold ph-caret-right" style="color:var(--mute2)"></i></div>
+      <div style="padding:14px 0;border-top:1px solid var(--line3)"><div style="font:500 16px 'Geist'">Need support?</div><div style="font:400 13px/1.4 'Geist';color:var(--mute2);margin-top:2px">Free, confidential help: 1-800-GAMBLER (US) or ncpgambling.org</div></div>
+    </div>
+  </div>
+  </sc-if>
+
+  </div>
+
+  <sc-if value="{{ showOnbFooter }}" hint-placeholder-val="{{ false }}">
+  <div style="flex:none;padding:10px 24px {{ footPad }}px;display:flex;flex-direction:column;gap:4px;background:var(--bg)">
+    <button onClick="{{ onb.next }}" style="{{ onb.style }}">{{ onb.cta }}</button>
+    <sc-if value="{{ onb.hasSecondary }}" hint-placeholder-val="{{ false }}"><button onClick="{{ onb.second }}" style="{{ st.btnG }}">{{ onb.secondLabel }}</button></sc-if>
+    <sc-if value="{{ onb.hasFine }}" hint-placeholder-val="{{ false }}"><div style="font:400 12px/1.4 'Geist';color:var(--mute2);text-align:center;text-wrap:pretty;padding:2px 6px 0">{{ onb.fine }}</div></sc-if>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ showTabs }}" hint-placeholder-val="{{ false }}">
+  <div style="{{ tabBar }}"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="2"><button onClick="{{ t.go }}" style="{{ t.style }}"><span style="{{ t.lbl }}">{{ t.label }}</span><span style="{{ t.dot }}"></span></button></sc-for></div>
+  </sc-if>
+
+  <div style="{{ gesture }}"></div>
+
+  <sc-if value="{{ dlg.open }}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:{{ dlg.align }};justify-content:center;padding-bottom:{{ dlg.pb }}px;z-index:20;animation:vignette 180ms ease both">
+    <div style="{{ dlg.box }}">
+      <div style="{{ dlg.title }}">{{ dlg.t }}</div>
+      <div style="{{ dlg.body }}">{{ dlg.b }}</div>
+      <div style="{{ dlg.row }}"><button onClick="{{ dlg.deny }}" style="{{ dlg.btnD }}">{{ dlg.denyLabel }}</button><button onClick="{{ dlg.allow }}" style="{{ dlg.btnA }}">{{ dlg.allowLabel }}</button></div>
+    </div>
+  </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:410,&quot;height&quot;:862},&quot;start&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;splash&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;accent&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;champagne&quot;,&quot;sage&quot;,&quot;clay&quot;,&quot;sky&quot;,&quot;lavender&quot;,&quot;ink&quot;],&quot;default&quot;:&quot;champagne&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;welcome&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;orbit&quot;,&quot;quiet&quot;],&quot;default&quot;:&quot;orbit&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;default&quot;:&quot;dark&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;platform&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;ios&quot;,&quot;android&quot;],&quot;default&quot;:&quot;ios&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+class Component extends DCLogic {
+  get ORDER(){ const a=this.props.platform==='android'; return ['splash','intro1','intro2','limit','apps','appLimits','essentials','permIntro','permUsage'].concat(a?['permOverlay']:[]).concat(['permAdmin','permNotif','permCheck','ready']); }
+  APPS=[['ig','Instagram','Ig'],['tt','TikTok','Tt'],['yt','YouTube','Yt'],['x','X','X'],['rd','Reddit','Rd'],['sc','Snapchat','Sc'],['nf','Netflix','Nf'],['br','Safari','Sa']];
+  state = this.mk();
+  mk(){
+    const p=this.props||{}; let s=p.start||'splash', wvar=null; if(s==='splash2'){ s='splash'; wvar='quiet'; }
+    const onbS=this.ORDER.includes(s)||s==='permOverlay';
+    const lim={ig:60,tt:45,yt:90,x:30,rd:40,sc:30,nf:60,br:45}, used={ig:41,tt:45,yt:38,x:12,rd:22,sc:0,nf:0,br:9}, on={ig:1,tt:1,yt:1,x:1,rd:1,sc:0,nf:0,br:1};
+    const apps=this.APPS.map(([id,name,ini])=>({id,name,ini,limit:onbS?45:lim[id],used:onbS?0:used[id],on:onbS?!!{ig:1,tt:1,yt:1,x:1,rd:1,br:1}[id]:!!on[id],lock:true,remind:true,days:'Every day'}));
+    const b={screen:s,welcomeVar:wvar,back:'home',apps,defLimit:45,perms:{usage:true,overlay:true,admin:true,notif:true},denied:false,dlg:null,fromSet:false,chk:0,thO:null,acct:true,handle:'Moss',cap:3,cool:null,hands:0,playTab:'overview',model:'app',pool:184310,tg:{remind:true,shield:true,warn:true},fol:{Maren:1,Dev:1,Yuki:1},curApp:'ig',playApp:'ig',curFriend:'Maren',lb:'all',invited:false,pct:1,armed:false,phase:'bet',stake:0,player:[],dealer:[],hideDealer:true,res:null,
+      history:[{t:'Bonus 20m on Instagram',v:'+20m',c:'var(--accT)',n:20},{t:'Spent 30m on YouTube',v:'-30m',c:'var(--neg)',n:-30}]};
+    if (onbS){ b.perms={usage:null,overlay:null,admin:null,notif:null}; b.acct=false; b.history=[]; }
+    if (s==='permCheck') b.perms={usage:true,overlay:false,admin:false,notif:false};
+    if (s==='ready') b.perms={usage:true,overlay:true,admin:true,notif:true};
+    if (['playIntro','account'].includes(s)){ b.acct=false; b.history=[]; }
+    if (s==='app'){ b.screen='app'; }
+    if (s==='playpool'){ b.screen='play'; b.playTab='pool'; }
+    if (s==='playfriends'){ b.screen='play'; b.playTab='friends'; }
+    if (s==='warn'){ b.curApp='ig'; b.apps=b.apps.map(a=>a.id==='ig'?{...a,used:45}:a); }
+    if (s==='locked') b.curApp='tt';
+    if (s==='bet'){ b.pct=.5; b.playApp='ig'; }
+    if (s==='hand'){ b.phase='play'; b.stake=10; b.player=[{r:'9',s:'♥'},{r:'7',s:'♠'}]; b.dealer=[{r:'K',s:'♦'},{r:'?',s:'♣'}]; b.hideDealer=true; }
+    if (s==='win'){ b.stake=19; b.playApp='ig'; b.res='win'; b.apps=b.apps.map(a=>a.id==='ig'?{...a,limit:79}:a); }
+    if (s==='lose'){ b.stake=26; b.playApp='yt'; b.res='lose'; b.apps=b.apps.map(a=>a.id==='yt'?{...a,limit:64}:a); }
+    return b;
+  }
+  componentDidMount(){ this.iv=setInterval(()=>{ if (this.state.screen==='play'&&this.state.playTab==='pool') this.setState(s=>({pool:s.pool+Math.floor(3+Math.random()*30)})); },1600); }
+  componentWillUnmount(){ clearInterval(this.iv); }
+  fmt(m){ m=Math.max(0,Math.round(m)); const h=Math.floor(m/60), r=m%60; return h?(r?h+'h '+r+'m':h+'h'):r+'m'; }
+  rem(a){ return Math.max(0,a.limit-a.used); }
+  seed(id){ return id.split('').reduce((a,c)=>a+c.charCodeAt(0),0); }
+  weekOf(a){ const base={ig:55,tt:60,yt:50,x:25,rd:30,sc:20,nf:40,br:22}[a.id]||30, sd=this.seed(a.id); const w=Array.from({length:7},(_,i)=>Math.round(base*(0.6+((sd+i*4)%9)/12))); w[6]=a.used; return w; }
+  hoursOf(a){ const sd=this.seed(a.id); const pk=[0,0,1,2,3,3,4,4,5,7,9,5]; return pk.map((v,i)=>Math.max(1,Math.round(v*(0.6+((sd+i*3)%5)/6)))); }
+  draw(){ return { r:['A','2','3','4','5','6','7','8','9','10','J','Q','K'][Math.floor(Math.random()*13)], s:['♠','♥','♦','♣'][Math.floor(Math.random()*4)] }; }
+  total(c){ let t=0,a=0; c.forEach(x=>{ if(x.r==='A'){a++;t+=11;} else if('JQK'.includes(x.r)||x.r==='10') t+=10; else if(x.r!=='?') t+=+x.r; }); while(t>21&&a>0){t-=10;a--;} return t; }
+  go(s){ this.setState({screen:s,denied:false,fromSet:false}); }
+  setApp(id,patch){ this.setState(s=>({apps:s.apps.map(a=>a.id===id?{...a,...patch}:a)})); }
+  playable(){ return this.state.apps.filter(a=>a.on&&this.rem(a)>0); }
+  curPlay(){ const S=this.state, pl=this.playable(); return pl.find(a=>a.id===S.playApp)||pl[0]||S.apps.find(a=>a.id===S.playApp)||S.apps[0]; }
+  stakeNow(){ const a=this.curPlay(); return Math.max(1,Math.round(this.rem(a)*this.state.pct)); }
+  start(){ const S=this.state, a=this.curPlay(); if (this.rem(a)<=0) return; if (S.pct===1&&S.tg.warn&&!S.armed){ this.setState({armed:true}); return; }
+    const p=[this.draw(),this.draw()], d=[this.draw(),this.draw()]; this.setState({stake:this.stakeNow(),playApp:a.id,player:p,dealer:d,hideDealer:true,phase:'play',armed:false,screen:'hand',hands:S.hands+1});
+    if (this.total(p)===21) setTimeout(()=>this.stand(),800); }
+  hit(){ const p=[...this.state.player,this.draw()]; this.setState({player:p}); const t=this.total(p); if (t>21) setTimeout(()=>this.finish('lose'),700); else if (t===21) setTimeout(()=>this.stand(),500); }
+  stand(){ this.setState({phase:'dealer',hideDealer:false}); const step=()=>{ const d=this.state.dealer; if (this.total(d)<17) setTimeout(()=>{ this.setState({dealer:[...d,this.draw()]}); step(); },750); else setTimeout(()=>{ const pt=this.total(this.state.player), dt=this.total(d); this.finish(dt>21||pt>dt?'win':pt===dt?'push':'lose'); },800); }; setTimeout(step,600); }
+  finish(r){ const S=this.state, s=S.stake, a=S.apps.find(x=>x.id===S.playApp), nm=a?a.name:'';
+    let apps=S.apps; if (r==='win') apps=apps.map(x=>x.id===S.playApp?{...x,limit:x.limit+s}:x); if (r==='lose') apps=apps.map(x=>x.id===S.playApp?{...x,limit:x.limit-s}:x);
+    const row=r==='win'?{t:'Bonus '+this.fmt(s)+' on '+nm,v:'+'+this.fmt(s),c:'var(--accT)',n:s}:r==='lose'?{t:'Spent '+this.fmt(s)+' on '+nm,v:'-'+this.fmt(s),c:'var(--neg)',n:-s}:{t:'Push on '+nm+', kept '+this.fmt(s),v:'0m',c:'var(--mute)',n:0};
+    this.setState({res:r,apps,history:[row,...S.history],phase:'bet',screen:r==='push'?'play':r}); }
+  equiv(m){ return m<=15?'a coffee and a quiet window seat':m<=30?'a podcast episode and a walk to the shop':m<=45?'a short run and a shower':m<=60?'a full episode and then some':'a whole movie'; }
+  dlgFor(kind){ const a=this.props.platform==='android';
+    const m={ usage:a?['Allow usage access?','Overtime needs usage access to measure time in each app. Nothing you do inside them is read.','Allow','Deny']:['“Overtime” Would Like to Access Screen Time','This lets Overtime see how long you use each app so it can enforce your limits.','Allow',"Don't Allow"],
+      overlay:['Display over other apps?','Overtime shows its lock screen on top of an app when its time runs out.','Allow','Deny'],
+      admin:a?['Activate device admin app?','Overtime will be able to stop itself from being uninstalled or switched off while limits are on. You can deactivate it after a 24 hour wait.','Activate','Cancel']:['Prevent app deletion?','While limits are on, Overtime will stop itself from being deleted. You can turn this off after a 24 hour wait.','Allow',"Don't Allow"],
+      notif:a?['Allow Overtime to send you notifications?','Get a heads up when an app has 15 minutes left.','Allow',"Don't allow"]:['“Overtime” Would Like to Send You Notifications','Notifications may include alerts and sounds.','Allow',"Don't Allow"] }[kind];
+    this.setState({dlg:{kind,t:m[0],b:m[1],a:m[2],d:m[3]}}); }
+  renderVals(){
+    const S=this.state, f=m=>this.fmt(m), sc=S.screen, A=this.props.platform==='android';
+    const th=S.thO||this.props.theme||'dark', moment=false;
+    const DARKV="--bg:#151515;--bg2:#101010;--s1:#1b1b1b;--s2:#212121;--line:#2d2d2d;--line2:#3b3b3b;--line3:#242424;--ink:#e8e6e1;--ink2:#cdcbc6;--mute:#a09e99;--mute2:#8b8984;--mute3:#6c6a66;--acc:#d9c58f;--accT:#e6d7ac;--accP:#f1e7c9;--accD:#a8935f;--onAcc:#17160f;--paper:#ece9e2;--neg:#e3a090;--gold:#d9c58f;--f1:#2b5444;--f2:#1d3d31;--f3:#112a21;", LIGHTV="--bg:#f1efea;--bg2:#e8e5df;--s1:#e8e5df;--s2:#f8f6f2;--line:#dedbd4;--line2:#cdc9c0;--line3:#e5e2db;--ink:#1d1c1a;--ink2:#3a3835;--mute:#625f5a;--mute2:#6d6a64;--mute3:#98948d;--acc:#8a6a28;--accT:#7a5c1f;--accP:#e9dcb8;--accD:#5e4716;--onAcc:#ffffff;--paper:#f8f6f2;--neg:#a5503f;--gold:#d9c58f;--f1:#2b5444;--f2:#1d3d31;--f3:#112a21;";
+    const ro="cubic-bezier(.23,1,.32,1)";
+    const PRE={champagne:['Champagne',['#d9c58f','#e6d7ac','#f1e7c9','#a8935f','#17160f'],['#8a6a28','#7a5c1f','#e9dcb8','#5e4716','#ffffff']],sage:['Sage',['#9fc3a8','#b5d3bc','#d7e8db','#6f9a7b','#101a13'],['#3f6b4f','#365d45','#cfe2d5','#284536','#ffffff']],clay:['Clay',['#e3a08a','#edb7a5','#f5d6cb','#b87360','#1f0f0a'],['#b0533a','#9c452e','#f1cabd','#7d3523','#ffffff']],sky:['Sky',['#8fb4d9','#a9c7e4','#cfe0f0','#6489ae','#0c1520'],['#2f5f8f','#285381','#c6d9ec','#1c3f62','#ffffff']],lavender:['Lavender',['#b6a8dc','#c8bde8','#e0d9f3','#8a7bb8','#15112a'],['#5b4a96','#4f4086','#d8d0ee','#3b2e6b','#ffffff']],ink:['Ink',['#e8e6e1','#e8e6e1','#cdcbc6','#a09e99','#151515'],['#1d1c1a','#1d1c1a','#cdc9c0','#3a3835','#f8f6f2']]}; const accKey=S.accO||this.props.accent||'champagne', accArr=(PRE[accKey]||PRE.champagne)[th==='light'?2:1];
+    const accVars="--acc:"+accArr[0]+";--accT:"+accArr[1]+";--accP:"+accArr[2]+";--accD:"+accArr[3]+";--onAcc:"+accArr[4]+";";
+    const view=a=>({name:a.id==='br'?(A?'Chrome':'Safari'):a.name,ini:a.id==='br'?(A?'Ch':'Sa'):a.ini});
+    const tile=(a,size,on)=>"width:"+size+"px;height:"+size+"px;flex:none;border-radius:"+Math.round(size*.34)+"px;display:flex;align-items:center;justify-content:center;font:italic 400 "+Math.round(size*.42)+"px 'Instrument Serif';"+(on===false?"background:var(--s2);color:var(--mute3);border:1px solid var(--line)":"background:var(--s2);color:var(--ink);border:1px solid var(--line2)");
+    const st={
+      page:"min-height:100%;display:flex;flex-direction:column;padding:6px 24px 24px;box-sizing:border-box;animation:fadeUp 360ms "+ro+" both",
+      h1:"font:italic 400 43px/1.02 'Instrument Serif';letter-spacing:-.015em;color:var(--ink);margin:0",
+      p:"font:400 16px/1.5 'Geist';color:var(--mute);margin:12px 0 0;text-wrap:pretty",
+      btnP:"height:58px;border-radius:999px;border:0;background:var(--acc);color:var(--onAcc);font:italic 400 21px 'Instrument Serif';cursor:pointer;transition:transform 140ms "+ro,
+      btnS:"height:58px;border-radius:999px;border:1px solid var(--line2);background:var(--s2);color:var(--ink);font:italic 400 21px 'Instrument Serif';cursor:pointer;transition:transform 140ms "+ro,
+      btnG:"height:44px;border:0;background:none;color:var(--mute2);font:500 15px 'Geist';cursor:pointer",
+      btnDark:"height:58px;border-radius:999px;border:0;background:var(--onAcc);color:var(--ink);font:italic 400 21px 'Instrument Serif';cursor:pointer;margin-top:12px",
+      card:"background:var(--s2);border:1px solid var(--line);border-radius:24px;padding:16px",
+      round:"width:54px;height:54px;border-radius:999px;border:1px solid var(--line2);background:var(--s2);color:var(--ink);font-size:22px;cursor:pointer",
+      roundS:"width:34px;height:34px;flex:none;border-radius:999px;border:0;background:var(--line3);color:var(--ink);cursor:pointer",
+      ghostDash:"flex:1;height:42px;border-radius:99px;border:1px dashed var(--line2);background:none;color:var(--mute2);font:500 13px 'Geist';cursor:pointer",
+      permArt:"width:110px;height:110px;border-radius:34px;background:var(--acc);color:var(--onAcc);font-size:56px;display:flex;align-items:center;justify-content:center;margin:20px 0 26px;transform:rotate(-6deg);animation:floaty 5s ease-in-out infinite;--r:-6deg",
+      felt:"border-radius:30px;background:radial-gradient(120% 90% at 50% 30%,var(--f1) 0%,var(--f2) 55%,var(--f3) 100%);border:1px solid var(--line2);padding:18px 16px",
+      profile:"width:42px;height:42px;flex:none;border-radius:99px;border:1px solid var(--line2);background:var(--s2);color:var(--ink);display:flex;align-items:center;justify-content:center;font:italic 400 21px 'Instrument Serif';cursor:pointer",avatar:"width:46px;height:46px;flex:none;border-radius:999px;background:var(--s1);border:1px solid var(--line2);color:var(--accT);display:flex;align-items:center;justify-content:center;font:italic 400 24px 'Instrument Serif'",
+      orbit1:"position:absolute;left:calc(50% - 138px);top:16px;"+tile({},46).replace('width:46px','width:48px')+";background:var(--s2)",
+      orbit2:"position:absolute;left:calc(50% + 92px);top:44px;"+tile({},46)+";background:var(--s2)",
+      orbit3:"position:absolute;left:calc(50% - 120px);top:114px;"+tile({},46)+";background:var(--s2)",
+      fanS1:"position:absolute;left:calc(50% - 56px);top:6px;width:54px;height:76px;border-radius:12px;background:var(--paper);color:#a8483a;transform:rotate(-12deg);box-shadow:0 12px 24px rgba(0,0,0,.4);padding:8px;box-sizing:border-box",
+      fanS2:"position:absolute;left:calc(50% - 4px);top:2px;width:54px;height:76px;border-radius:12px;background:var(--paper);color:#1a1612;transform:rotate(8deg);box-shadow:0 12px 24px rgba(0,0,0,.4);padding:8px;box-sizing:border-box"
+    };
+    const is={}; ['splash','intro1','intro2','limit','apps','appLimits','essentials','permIntro','permUsage','permOverlay','permAdmin','permNotif','permCheck','ready','home','app','warn','locked','playIntro','account','play','friend','bet','hand','win','lose','cooloff','settings'].forEach(k=>is[k]=sc===k);
+    const idx=this.ORDER.indexOf(sc), isOnb=idx>=0;
+    const nextOnb=()=>{ const n=this.ORDER[idx+1]; this.go(n||'home'); };
+    const pill=(on)=>"height:44px;padding:0 16px;border-radius:999px;border:"+(on?"0":"1px solid var(--line2)")+";cursor:pointer;font:600 14px 'Geist';transition:transform 140ms "+ro+";"+(on?"background:var(--acc);color:var(--onAcc)":"background:var(--s2);color:var(--ink)");
+    const smallPill=(on)=>"height:32px;padding:0 12px;border-radius:99px;border:"+(on?"0":"1px solid var(--line2)")+";cursor:pointer;font:600 12px 'Geist';"+(on?"background:var(--acc);color:var(--onAcc)":"background:var(--s2);color:var(--ink)");
+    const onApps=S.apps.filter(a=>a.on), totalUsed=onApps.reduce((t,a)=>t+a.used,0), totalRem=onApps.reduce((t,a)=>t+this.rem(a),0);
+    const ca0=S.apps.find(a=>a.id===S.curApp)||S.apps[0], cv=view(ca0);
+    // permissions
+    const P=S.perms, req=A?['usage','overlay','admin']:['usage','admin'];
+    const pdefs=[['usage',A?'Usage access':'Screen Time access','Counts minutes in each app you picked','ph-bold ph-hourglass-medium',true],['overlay','Display over other apps','Shows the lock screen at the limit','ph-bold ph-lock-key',true],['admin',A?'Device admin':'Deletion protection','Stops Overtime being uninstalled','ph-bold ph-shield-check',true],['notif','Notifications','A heads up at 15 minutes left','ph-bold ph-bell-ringing',false]].filter(d=>A||d[0]!=='overlay');
+    const permOk=req.every(k=>P[k]===true), allOk=pdefs.every(d=>P[d[0]]===true);
+    const mkRow=d=>{ const [k,title,sub,icon,reqd]=d, v=P[k], ok=v===true;
+      const s=ok?['ph-fill ph-check-circle','var(--accT)','Granted']:v===false?(reqd?['ph-fill ph-warning-circle','var(--neg)','Needed']:['ph-bold ph-minus-circle','var(--mute2)','Skipped']):['ph-bold ph-circle-dashed','var(--mute2)',reqd?'Required':'Optional'];
+      return {title,sub,icon,sIcon:s[0],sColor:s[1],sLabel:s[2],showFix:!ok,fixLabel:v===false?'Fix':'Allow',fix:()=>this.dlgFor(k)}; };
+    const permRows=pdefs.map(mkRow), permList=permRows.map(r=>({...r,showFix:false}));
+    const permCopy=A?{usageTitle:'Let us see your screen time.',usageBody:'Overtime uses Android usage access to count minutes in each app you picked.',usageBullets:['Only minutes are counted','Nothing inside your apps is read'],lockBullets:['Only shows at the limit','Calls and essentials stay available'],adminBody:'Overtime asks for device admin so it cannot be uninstalled or switched off in a weak moment.',adminBullets:['Uninstalling is blocked while limits are on','Turning it off takes a 24 hour wait','You can see and manage it in Settings']}:{usageTitle:'Let us see your screen time.',usageBody:'Overtime uses Apple Screen Time to count minutes in each app you picked and to lock them at the limit.',usageBullets:['Only minutes are counted','Nothing inside your apps is read'],lockBullets:[],adminBody:'Overtime uses Screen Time to stop itself from being deleted while your limits are on.',adminBullets:['Deleting is blocked while limits are on','Turning it off takes a 24 hour wait','You can see and manage it in Settings']};
+    // onboarding data
+    const welcomeRows=[{icon:'ph-bold ph-squares-four',t:'A limit for every app',s:'Set daily time per app and see where it all goes.'},{icon:'ph-bold ph-lock-simple',t:'Locks at zero',s:'The app closes until morning. Calls, maps and essentials always work.'},{icon:'ph-bold ph-cards',t:'An optional twist',s:'Play a hand with an app\'s leftover time. Needs a free account, never required.'}];
+    const miniDefs=[['ig','Ig','41m of 1h','19m',32,'var(--ink)'],['tt','Tt','Locked','Locked',100,'var(--neg)'],['yt','Yt','38m of 1h 30m','52m',42,'var(--ink)']];
+    const miniRows=[['Instagram','Ig',68,'19m left','var(--ink)',false],['TikTok','Tt',100,'Locked','var(--neg)',true],['YouTube','Yt',42,'52m left','var(--ink)',false]].map(([name,ini,pc,right,c,lk],i)=>({name,ini,right,c,tile:tile({},38),bt:i?'1px solid var(--line3)':'0',bar:"display:block;height:100%;width:"+pc+"%;background:"+(lk?'var(--neg)':'var(--acc)')}));
+    const essentials=[['ph-phone','Calls & emergency'],['ph-map-trifold','Maps'],['ph-chat-circle-text','Messages'],['ph-bank','Banking'],['ph-password','One-time codes'],['ph-heartbeat','Health']].map(([i,l])=>({icon:'ph-bold '+i,label:l}));
+    const setDef=d=>this.setState(s=>{ const n=Math.min(240,Math.max(15,s.defLimit+d)); return {defLimit:n,apps:s.apps.map(a=>({...a,limit:n}))}; });
+    const presets=[30,45,60,90].map(m=>({label:f(m),style:pill(S.defLimit===m),go:()=>this.setState(s=>({defLimit:m,apps:s.apps.map(a=>({...a,limit:m}))}))}));
+    const pickApps=S.apps.map(a=>({name:view(a).name,ini:view(a).ini,go:()=>this.setApp(a.id,{on:!a.on}),style:"border:0;background:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;padding:0;transition:transform 140ms "+ro,tile:"width:60px;height:60px;border-radius:20px;display:flex;align-items:center;justify-content:center;font:italic 400 25px 'Instrument Serif';"+(a.on?"background:var(--acc);color:var(--onAcc)":"background:var(--s2);color:var(--mute2);border:1px solid var(--line)")}));
+    const tuneRows=onApps.map((a,i)=>({name:view(a).name,ini:view(a).ini,tile:tile(a,38),bt:i?'1px solid var(--line3)':'0',val:f(a.limit),minus:()=>this.setApp(a.id,{limit:Math.max(5,a.limit-5)}),plus:()=>this.setApp(a.id,{limit:Math.min(480,a.limit+5)})}));
+    const onbDefs={
+      splash:{cta:'Get started',style:st.btnP,next:nextOnb,sec:'I already have an account',second:()=>this.go('home'),fine:"No money. No cash value. Minutes can't be bought."},
+      intro1:{cta:'Next',style:st.btnP,next:nextOnb},intro2:{cta:'Next',style:st.btnP,next:nextOnb},limit:{cta:'Continue',style:st.btnP,next:nextOnb},apps:{cta:'Continue',style:st.btnP,next:nextOnb},appLimits:{cta:'Continue',style:st.btnP,next:nextOnb},essentials:{cta:'Continue',style:st.btnP,next:nextOnb},permIntro:{cta:'Continue',style:st.btnP,next:nextOnb},
+      permUsage:{cta:A?'Open usage access':'Allow Screen Time',style:st.btnP,next:()=>this.dlgFor('usage')},
+      permOverlay:{cta:'Allow display over apps',style:st.btnP,next:()=>this.dlgFor('overlay')},
+      permAdmin:{cta:A?'Activate device admin':'Turn on protection',style:st.btnP,next:()=>this.dlgFor('admin')},
+      permNotif:{cta:'Turn on alerts',style:st.btnP,next:()=>this.dlgFor('notif'),sec:'Not now',second:()=>{ this.setState(s=>({perms:{...s.perms,notif:false}})); nextOnb(); }},
+      permCheck:{cta:S.fromSet?'Done':'Continue',style:st.btnP+(permOk?'':';opacity:.35'),next:()=>{ if(!permOk) return; if(S.fromSet) this.go('settings'); else nextOnb(); },sec:'Check again',second:()=>this.setState({chk:S.chk+1})},
+      ready:{cta:'Open Overtime',style:st.btnP,next:()=>this.go('home')}
+    };
+    const od=onbDefs[sc]||{cta:'',style:'',next:()=>{}};
+    // dialog
+    const dk=S.dlg;
+    const dlg=dk?(A?{open:true,align:'center',pb:0,box:"width:312px;border-radius:28px;background:var(--s2);padding:24px;box-sizing:border-box;animation:pop 260ms "+ro+" both",title:"font:500 24px/1.25 'Geist';color:var(--ink);margin-bottom:14px",body:"font:400 14px/1.45 'Geist';color:var(--mute)",row:"display:flex;justify-content:flex-end;gap:8px;margin-top:24px",btnD:"border:0;background:none;color:var(--accT);font:500 14px 'Geist';padding:10px 14px;cursor:pointer;border-radius:99px",btnA:"border:0;background:none;color:var(--accT);font:500 14px 'Geist';padding:10px 14px;cursor:pointer;border-radius:99px"}
+      :{open:true,align:'center',pb:0,box:"width:270px;border-radius:14px;background:var(--s2);border:1px solid var(--line2);overflow:hidden;text-align:center;animation:pop 260ms "+ro+" both",title:"font:600 17px/1.25 'Geist';color:var(--ink);padding:20px 16px 4px",body:"font:400 13px/1.35 'Geist';color:var(--mute);padding:0 16px 18px",row:"display:flex;flex-direction:row-reverse;border-top:1px solid var(--line)",btnD:"flex:1;height:44px;border:0;background:none;color:var(--mute);font:400 17px 'Geist';cursor:pointer;border-right:1px solid var(--line)",btnA:"flex:1;height:44px;border:0;background:none;color:var(--accT);font:600 17px 'Geist';cursor:pointer"}):{open:false};
+    if (dk){ dlg.t=dk.t; dlg.b=dk.b; dlg.allowLabel=dk.a; dlg.denyLabel=dk.d; const inCheck=sc==='permCheck';
+      dlg.allow=()=>{ this.setState(s=>({dlg:null,denied:false,perms:{...s.perms,[dk.kind]:true}})); if(!inCheck) setTimeout(()=>nextOnb(),120); };
+      dlg.deny=()=>{ this.setState(s=>({dlg:null,perms:{...s.perms,[dk.kind]:false},denied:!inCheck&&dk.kind!=='notif'})); if(!inCheck&&dk.kind==='notif') setTimeout(()=>nextOnb(),120); }; }
+    // home
+    const segs=onApps.filter(a=>a.used>0).map((a,i,arr)=>({style:"height:100%;border-radius:99px;background:var(--acc);flex:"+a.used+" 1 0;opacity:"+(0.35+0.65*(1-i/Math.max(1,arr.length)))}));
+    const appRows=onApps.map(a=>{ const r=this.rem(a), lk=r<=0, near=r>0&&r<=15, v=view(a), pc=Math.min(100,Math.round(a.used/a.limit*100));
+      return {name:v.name,ini:v.ini,tile:tile(a,40,!lk),sub:lk?'Locked until 6:00 am':f(a.used)+' of '+f(a.limit),right:lk?'Locked':f(r)+' left',rc:lk||near?'var(--neg)':'var(--ink)',bar:"display:block;height:100%;width:"+pc+"%;background:"+(lk||near?'var(--neg)':'var(--acc)'),go:()=>this.setState({screen:'app',curApp:a.id})}; });
+    // app detail
+    const caRem=this.rem(ca0), caLk=caRem<=0;
+    const wk=this.weekOf(ca0), maxW=Math.max(ca0.limit,...wk)*1.08, H=118;
+    const hrs=this.hoursOf(ca0), maxH=Math.max(...hrs), peakI=hrs.indexOf(maxH);
+    const dayNames=['W','T','F','S','S','M','T'];
+    const toggleDef=(k,label,sub)=>({label,sub,go:()=>this.setApp(ca0.id,{[k]:!ca0[k]}),track:"width:50px;height:30px;border-radius:99px;flex:none;padding:3px;box-sizing:border-box;transition:background 200ms;background:"+(ca0[k]?'var(--acc)':'var(--line2)'),knob:"width:24px;height:24px;border-radius:99px;background:var(--paper);transition:transform 240ms "+ro+";transform:translateX("+(ca0[k]?20:0)+"px)"});
+    const ca={name:cv.name,ini:cv.ini,tileBig:tile(ca0,58,!caLk)+";color:"+(sc==='locked'?'var(--mute3)':'var(--ink)'),sub:caLk?'Locked until 6:00 am':f(ca0.used)+' used today',leftFmt:caLk?'0m':f(caRem),leftShort:f(caRem),limitFmt:f(ca0.limit),leftColor:caLk||caRem<=15?'var(--neg)':'var(--ink)',
+      bar:"height:100%;border-radius:99px;width:"+Math.min(100,Math.round(ca0.used/ca0.limit*100))+"%;background:"+(caLk||caRem<=15?'var(--neg)':'var(--acc)')+";transition:width 600ms "+ro,
+      week:wk.map((v,i)=>({day:dayNames[i],style:"width:22px;border-radius:99px;background:"+(i===6?'var(--acc)':'var(--line2)')+";height:"+Math.max(6,Math.round(v/maxW*H))+"px"})),limitLine:24+Math.round(ca0.limit/maxW*H),limitLabelY:28+Math.round(ca0.limit/maxW*H),
+      hours:hrs.map((v,i)=>({style:"width:18px;border-radius:6px;background:"+(i===peakI?'var(--acc)':'var(--line2)')+";height:"+Math.max(6,Math.round(v/maxH*84))+"px"})),peak:['night','night','early morning','morning','late morning','midday','afternoon','afternoon','evening','evening','late evening','night'][peakI],
+      facts:[{l:'Daily average',v:f(Math.round(wk.reduce((a,b)=>a+b,0)/7))},{l:'Opens today',v:String(6+this.seed(ca0.id)%14)},{l:'Longest session',v:f(8+this.seed(ca0.id)%17)}],
+      locked:caLk,minus:()=>this.setApp(ca0.id,{limit:Math.max(5,ca0.used,ca0.limit-5)}),plus:()=>{ if(caRem>0) this.setApp(ca0.id,{limit:Math.min(480,ca0.limit+5)}); },plusStyle:st.roundS+(caLk?";opacity:.3;cursor:default":""),
+      days:['Every day','Weekdays','Weekends'].map(d=>({label:d,go:()=>this.setApp(ca0.id,{days:d}),style:smallPill(ca0.days===d)})),
+      toggles:[toggleDef('lock','Lock at limit','Close the app when time runs out'),toggleDef('remind','Heads up at 15 minutes','A quiet notification')]};
+    // play
+    const capped=S.cap>0&&S.hands>=S.cap, coolLocked=!!S.cool, canPlay=this.playable().length>0&&!capped&&!coolLocked;
+    const pa=this.curPlay(), paV=view(pa), paRem=this.rem(pa);
+    const netV=S.history.reduce((a,h)=>a+h.n,0), won=S.history.filter(h=>h.n>0).reduce((a,h)=>a+h.n,0);
+    const mySaved=120+totalRem, savedDays=[88,64,102,47,120,75,Math.max(0,Math.round(totalRem/3))];
+    const stk=S.phase==='bet'?this.stakeNow():S.stake;
+    const bars=(arr,mx)=>arr.map((v,i)=>({day:['W','T','F','S','S','M','T'][i],style:"width:20px;border-radius:99px;background:"+(i===6?'var(--acc)':'var(--line2)')+";height:"+Math.max(6,Math.round(v/mx*80))+"px"}));
+    const FR={Maren:{saved:560,net:85,under:'6 of 7 days',record:'4W 2L',days:[88,70,92,64,102,76,68]},Dev:{saved:410,net:-30,under:'5 of 7 days',record:'2W 3L',days:[60,48,72,40,76,58,56]},Yuki:{saved:690,net:140,under:'7 of 7 days',record:'5W 1L',days:[96,104,90,100,112,92,96]},Ilsa:{saved:230,net:-55,under:'4 of 7 days',record:'1W 3L',days:[30,44,26,40,38,28,24]},Noor:{saved:310,net:20,under:'5 of 7 days',record:'2W 2L',days:[44,40,52,38,50,46,40]}};
+    const sg=n=>(n>0?'+':n<0?'-':'')+f(Math.abs(n)), cc=n=>n>0?'var(--accT)':n<0?'var(--neg)':'var(--mute)';
+    const folNames=Object.keys(FR).filter(n=>S.fol[n]), sugNames=Object.keys(FR).filter(n=>!S.fol[n]);
+    const friendRows=folNames.map(n=>({ini:n[0],name:n,saved:f(FR[n].saved),net:sg(FR[n].net),c:cc(FR[n].net),go:()=>this.setState({screen:'friend',curFriend:n})}));
+    const suggestRows=sugNames.map(n=>({ini:n[0],name:n,saved:f(FR[n].saved),follow:()=>this.setState(s=>({fol:{...s.fol,[n]:1}}))}));
+    const cf=FR[S.curFriend]||FR.Maren, cfFol=!!S.fol[S.curFriend];
+    const fr={ini:S.curFriend[0],name:S.curFriend,sub:cfFol?'Following':'Not following',saved:f(cf.saved),net:sg(cf.net),c:cc(cf.net),bars:bars(cf.days,120),under:cf.under,record:cf.record,toggle:()=>this.setState(s=>({fol:{...s.fol,[s.curFriend]:s.fol[s.curFriend]?0:1}})),btnLabel:cfFol?'Following':'Follow',btn:"height:38px;padding:0 16px;border-radius:99px;font:600 13px 'Geist';cursor:pointer;"+(cfFol?"background:var(--s2);border:1px solid var(--line2);color:var(--ink)":"background:var(--acc);border:0;color:var(--onAcc)")};
+    const mods={app:{title:'IN-APP POOL',n:S.pool,body:'Minutes spent on hands go into the pool and bonuses are paid out of it. When the pool runs low, hands are capped.',aLabel:'Spent today',aVal:'12,480m',bLabel:'Paid out',bVal:'9,115m',feed:[{t:'Maren doubled',v:'+45m',c:'var(--accT)'},{t:'Tobias spent',v:'-90m',c:'var(--neg)'},{t:'Ilsa doubled',v:'+20m',c:'var(--accT)'},{t:'Noor spent',v:'-30m',c:'var(--neg)'}]},
+      phone:{title:'ALL PHONE TIME POOL',n:Math.round(S.pool/3),body:'Everyone who ends the day under their limits adds their leftover minutes. Bonuses are paid from saved time, so the pool grows when people put the phone down.',aLabel:'Saved today',aVal:'8,206m',bLabel:'Under limits',bVal:'71%',feed:[{t:'Dev finished under',v:'+52m',c:'var(--accT)'},{t:'Yuki finished under',v:'+70m',c:'var(--accT)'},{t:'Caspian spent',v:'-38m',c:'var(--neg)'},{t:'Ilsa finished under',v:'+18m',c:'var(--accT)'}]}};
+    const mdl=mods[S.model];
+    let lead=[['Yuki',690],['Maren',560],['Dev',410],['Noor',310],['Ilsa',230],['Caspian',180],[S.handle,mySaved]];
+    if (S.lb==='friends') lead=lead.filter(x=>x[0]===S.handle||S.fol[x[0]]);
+    lead.sort((a,b)=>b[1]-a[1]);
+    const leaders=lead.map((x,i)=>{ const me=x[0]===S.handle; return {rank:i+1,name:x[0],net:f(x[1])+' saved',c:me?'var(--ink)':'var(--accT)',rc:i<3?'var(--accT)':'var(--mute2)',style:"display:flex;align-items:center;gap:10px;height:54px;padding:0 "+(me?14:0)+"px;"+(me?"background:var(--s2);border:1px solid var(--line2);border-radius:18px;margin:2px 0":"border-top:1px solid var(--line3)")}; });
+    const chips=[[.25,'¼'],[.5,'½'],[1,'ALL']].map(([p,l])=>({label:l,sub:f(Math.max(1,Math.round(paRem*p))),go:()=>this.setState({pct:p,armed:false}),style:"height:74px;border-radius:26px;border:"+(S.pct===p?"0":"1px solid var(--line2)")+";cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform 140ms "+ro+";"+(S.pct===p?"background:var(--acc);color:var(--onAcc)":"background:var(--s2);color:var(--ink)")}));
+    const stackN=Math.max(1,Math.min(7,Math.round(S.pct*7)));
+    const stack=Array.from({length:stackN},(_,i)=>({style:"position:absolute;bottom:"+(i*12)+"px;left:50%;width:86px;height:86px;margin-left:-43px;border-radius:999px;background:var(--gold);border:6px dashed #f1e7c9;box-sizing:border-box;box-shadow:0 5px 0 #a8935f;transform:translateX("+((i%2?6:-6))+"px);animation:pop 260ms "+ro+" both"}));
+    const pickPlay=this.playable().map(a=>({name:view(a).name,sub:f(this.rem(a)),go:()=>this.setState({playApp:a.id,armed:false}),style:"flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 16px;border-radius:20px;cursor:pointer;border:"+(a.id===pa.id?"0":"1px solid var(--line2)")+";"+(a.id===pa.id?"background:var(--acc);color:var(--onAcc)":"background:var(--s2);color:var(--ink)")}));
+    const cardStyle=(hidden,s,i)=>"position:relative;width:72px;height:104px;border-radius:14px;box-sizing:border-box;padding:8px 9px;box-shadow:0 10px 22px rgba(0,0,0,.45);animation:dealIn 420ms "+ro+" both;animation-delay:"+(i*70)+"ms;"+(hidden?"background:var(--f2);background-image:repeating-linear-gradient(45deg,rgba(214,194,142,.45) 0 2px,transparent 2px 9px);border:3px solid var(--paper)":"background:var(--paper);color:"+('♥♦'.includes(s)?'#b8483a':'#1a1612'));
+    const dealerCards=S.dealer.map((c,i)=>{ const h=(S.hideDealer&&i===1)||c.r==='?'; return {rank:h?'':c.r,suit:h?'':c.s,style:cardStyle(h,c.s,i)}; });
+    const playerCards=S.player.map((c,i)=>({rank:c.r,suit:c.s,style:cardStyle(false,c.s,i)}));
+    const pt=this.total(S.player), hide=S.hideDealer;
+    const conf=Array.from({length:26},(_,i)=>{ const x=(i*37)%100; const col=['var(--onAcc)','var(--paper)','var(--accP)','var(--accD)'][i%4]; return {style:"position:absolute;top:0;left:"+x+"%;width:"+(8+i%3*4)+"px;height:"+(14+i%4*4)+"px;border-radius:2px;background:"+col+";animation:fall "+(2.4+(i%5)*.5)+"s linear "+((i%7)*.18)+"s infinite"}; });
+    const resApp=S.apps.find(a=>a.id===S.playApp)||pa, resRem=this.rem(resApp);
+    const coolOpts=[['24 hours','Back tomorrow'],['7 days','A proper reset'],['30 days','A longer break']].map(([l,sub])=>({label:l,sub,go:()=>this.setState({cool:l}),style:"display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:16px 18px;border-radius:24px;cursor:pointer;color:var(--ink);"+(S.cool===l?"background:var(--acc);border:0;color:var(--onAcc)":"background:var(--s2);border:1px solid var(--line)")}));
+    const tg=(k,label,sub)=>({label,sub,go:()=>this.setState(s=>({tg:{...s.tg,[k]:!s.tg[k]}})),track:"width:50px;height:30px;border-radius:99px;flex:none;padding:3px;box-sizing:border-box;transition:background 200ms;background:"+(S.tg[k]?'var(--acc)':'var(--line2)'),knob:"width:24px;height:24px;border-radius:99px;background:var(--paper);transition:transform 240ms "+ro+";transform:translateX("+(S.tg[k]?20:0)+"px)"});
+    const ruleList=[{icon:'ph-bold ph-coins',text:'Minutes only. No money, no cash value.'},{icon:'ph-bold ph-warning',text:'Spend all of an app\'s time and it locks until morning.'},{icon:'ph-bold ph-shield-check',text:'Calls, maps and essentials never lock.'},{icon:'ph-bold ph-hand-palm',text:'Pause play any time, right on the Play page.'}];
+    const ideas=['Moss','Quiet Fox','Early Bird','Slow Tea','Dusk'].map(n=>({label:n,style:pill(S.handle===n),go:()=>this.setState({handle:n})}));
+    const playGroup=['play','playIntro','account','friend','bet','hand','win','lose','cooloff'], homeGroup=['home','app','warn','locked'];
+    const tabDefs=[['home','Apps',homeGroup],['play','Play',playGroup]];
+    const tabs=tabDefs.map(([k,label,grp])=>{ const on=grp.includes(sc); return {label,go:()=>this.go(k==='play'?(S.acct?'play':'playIntro'):k),style:"flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;padding:0;color:"+(on?'var(--ink)':'var(--mute2)'),lbl:"font:italic 400 22px 'Instrument Serif'",dot:"width:5px;height:5px;border-radius:99px;background:"+(on?'var(--acc)':'transparent')}; });
+    const bar=A?{wrap:"height:44px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 22px;position:relative",time:"font:500 14px 'Geist';color:var(--ink)",hole:"position:absolute;left:50%;top:12px;width:16px;height:16px;border-radius:99px;background:#000;transform:translateX(-50%)"}:{wrap:"height:50px;flex:none;display:flex;justify-content:space-between;align-items:flex-end;padding:0 30px 6px;position:relative",time:"font:600 15px 'Geist';color:var(--ink)",hole:"position:absolute;left:50%;top:10px;width:96px;height:26px;border-radius:999px;background:#000;transform:translateX(-50%)"};
+    const playTabs=[['overview','Overview'],['pool','Pool'],['friends','Friends']].map(([k,l])=>({label:l,go:()=>this.setState({playTab:k}),style:"height:42px;border:0;background:none;cursor:pointer;padding:0;font:italic 400 19px 'Instrument Serif';margin-bottom:-1px;border-bottom:2px solid "+(S.playTab===k?'var(--acc)':'transparent')+";color:"+(S.playTab===k?'var(--ink)':'var(--mute2)')}));
+    const hint=S.defLimit<=30?'Strict. We respect that.':S.defLimit<=60?'A solid, honest limit.':'Generous. You will notice.';
+    const adminOn=P.admin===true;
+    return {
+      frame:(moment?DARKV:th==='light'?LIGHTV:DARKV)+accVars+"width:390px;height:844px;position:relative;background:var(--bg);border-radius:"+(A?38:52)+"px;border:"+(A?8:9)+"px solid #0a0908;box-shadow:0 30px 60px rgba(0,0,0,.4);overflow:hidden;display:flex;flex-direction:column;color:var(--ink);box-sizing:content-box;transition:background 240ms",
+      bar,st,is,presets,pickApps,tuneRows,welcomeRows,miniRows,essentials,permRows,permList,perm:{...permCopy,introTitle:A?'Four things\nto switch on.':'Three things\nto switch on.',checkTitle:permOk?'All set.':'Almost\nthere.',checkIcon:permOk?'ph-fill ph-check-circle':'ph-fill ph-warning-circle',checkBody:permOk?'Everything Overtime needs is switched on. You can change these any time in Settings.':"Overtime can't count, lock or protect your limits without the items marked Needed. Tap Fix to turn them on."},dlg,
+      appCount:onApps.length,showOnbHeader:isOnb&&sc!=='splash'&&sc!=='ready',progress:Math.round(Math.max(0,idx)/(this.ORDER.length-1)*100),stepLabel:idx+'/'+(this.ORDER.length-1),
+      backIcon:A?'ph-bold ph-arrow-left':'ph-bold ph-caret-left',
+      onbBack:()=>{ if(sc==='permCheck'&&S.fromSet) this.go('settings'); else this.go(this.ORDER[Math.max(0,idx-1)]); },
+      showOnbFooter:isOnb,footPad:A?28:34,
+      onb:{cta:od.cta,style:od.style,next:od.next,hasSecondary:!!od.sec,secondLabel:od.sec,second:od.second,fine:od.fine||'',hasFine:!!od.fine},
+      showTabs:['home','app','playIntro','play','friend'].includes(sc),
+      tabBar:"flex:none;display:flex;padding:"+(A?'12px 8px 28px':'12px 12px 32px')+";background:var(--bg)",
+      tabs,acct:S.acct,noAcct:!S.acct,profileInitial:(S.handle||'M')[0],goSettings:()=>this.setState({screen:'settings',back:sc}),settingsBack:()=>this.go(S.back&&S.back!=='settings'&&S.back!=='permCheck'?S.back:'home'),swatches:Object.keys(PRE).map(k=>{ const c=PRE[k][th==='light'?2:1][0], on=k===accKey; return {name:PRE[k][0],go:()=>this.setState({accO:k}),style:"width:26px;height:26px;border-radius:99px;border:0;padding:0;cursor:pointer;background:"+c+";box-shadow:"+(on?"0 0 0 2px var(--s2),0 0 0 4px "+c:"none")+";transition:box-shadow 160ms"}; }),welcomeOrbit:(S.welcomeVar||this.props.welcome||'orbit')==='orbit',
+      orbiters:[['Ig',0],['Yt',-12],['Tt',-24]].map(([ini,d])=>({ini,wrap:"position:absolute;width:268px;height:268px;animation:spin 36s linear infinite;animation-delay:"+d+"s",tile:"position:absolute;left:calc(50% - 16px);top:-16px;width:32px;height:32px;border-radius:11px;background:var(--s2);border:1px solid var(--line2);color:var(--ink);display:flex;align-items:center;justify-content:center;font:italic 400 15px 'Instrument Serif';animation:spinr 36s linear infinite;animation-delay:"+d+"s"})),
+      gesture:"position:absolute;left:50%;bottom:8px;width:"+(A?108:134)+"px;height:"+(A?4:5)+"px;border-radius:99px;background:var(--paper);opacity:.85;transform:translateX(-50%);pointer-events:none;z-index:30",
+      limDown:()=>setDef(-15),limUp:()=>setDef(15),defFmt:f(S.defLimit),limitHint:hint,denied:S.denied,
+      streak:6,usedFmt:f(totalUsed),leftFmt:f(totalRem),segs,appRows,ca,
+      simulate:()=>{ const a=this.playable().find(x=>x.id==='ig')||this.playable()[0]; if(!a) return; const add=Math.min(15,this.rem(a)); const used=a.used+add; this.setApp(a.id,{used}); const r=a.limit-used; if(r<=0) setTimeout(()=>this.setState({screen:'locked',curApp:a.id}),400); else if(r<=15&&a.remind) setTimeout(()=>this.setState({screen:'warn',curApp:a.id}),400); },
+      goWarn:()=>this.setState({screen:'warn',curApp:'ig'}),goHome:()=>this.go('home'),goAppDetail:()=>this.setState({screen:'app'}),
+      newDay:()=>this.setState(s=>({screen:'home',apps:s.apps.map(a=>({...a,used:0})),history:[],hands:0})),
+      goPlayIntro:()=>this.go('playIntro'),goAccount:()=>this.go('account'),ruleList,handleIdeas:ideas,handle:S.handle,setHandle:e=>this.setState({handle:e.target.value||''}),
+      providerIcon:A?'ph-bold ph-google-logo':'ph-bold ph-apple-logo',providerLabel:A?'Continue with Google':'Continue with Apple',acctProvider:()=>this.setState({handle:S.handle||'Moss'}),
+      createAcct:()=>this.setState({acct:true,screen:'play',playTab:'overview'}),
+      initial:(S.handle||'M')[0],playTabs,tabOverview:S.playTab==='overview',tabPool:S.playTab==='pool',tabFriends:S.playTab==='friends',
+      pauseCard:"margin-top:20px;display:flex;align-items:center;gap:14px;padding:14px 14px 14px 16px;border-radius:24px;border:1px solid "+(coolLocked?'var(--acc)':'var(--line2)'),
+      pauseTitle:coolLocked?'Play is paused':'Pause play',pauseSub:coolLocked?'Reopens in '+S.cool+'. Your app limits keep working.':'Take a break any time. Your app limits keep working.',pauseBtn:coolLocked?'Manage':'Pause',goCool:()=>this.go('cooloff'),
+      playBtn:"width:100%;height:68px;margin-top:12px;border-radius:999px;border:0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;transition:transform 140ms "+ro+";"+(canPlay?"background:var(--acc);color:var(--onAcc);cursor:pointer":"background:var(--s2);color:var(--mute2);cursor:default"),
+      playTitle:coolLocked?'Play paused':capped?'Out of hands today':!this.playable().length?'Nothing to play with':'Play a hand',playSub:coolLocked?'Reopens in '+S.cool:capped?'Back tomorrow':!this.playable().length?'Every app is at its limit':'Choose an app with time left',
+      goPlayBet:()=>{ if(canPlay) this.setState({screen:'bet',phase:'bet',player:[],dealer:[],pct:1,armed:false}); },
+      goPlay:()=>this.go('play'),goFriends:()=>this.setState({screen:'play',playTab:'friends'}),
+      savedFmt:f(mySaved+360),netFmt:netV===0?'0m':sg(netV),netColor:cc(netV),savedBars:bars(savedDays,130),recordFmt:'Today in green',handsFmt:S.cap?S.hands+' of '+S.cap:String(S.hands),
+      history:S.history.slice(0,6),noHistory:S.history.length===0,
+      models:[['app','In-app time'],['phone','All phone time']].map(([k,l])=>({label:l,go:()=>this.setState({model:k}),style:pill(S.model===k)})),model:mdl,poolFmt:mdl.n.toLocaleString('en-US')+'m',
+      boardFilters:[['all','Everyone'],['friends','Friends']].map(([k,l])=>({label:l,go:()=>this.setState({lb:k}),style:smallPill(S.lb===k)})),leaders,
+      friendRows,suggestRows,noFriends:friendRows.length===0,fr,shareInvite:()=>this.setState({invited:true}),inviteLabel:S.invited?'Link copied':'Invite',
+      pickPlay,stack,chips,stakeFmt:f(stk),winTo:f(stk*2),
+      dealStyle:st.btnP+";margin-top:12px;width:100%;height:62px;"+(S.armed?"background:var(--paper)":""),
+      dealLabel:S.armed?'Tap again to confirm':S.pct===1?'Commit all, '+f(this.stakeNow()):'Commit '+f(this.stakeNow())+' and deal',
+      deal:()=>this.start(),hit:()=>this.hit(),stand:()=>this.stand(),
+      playTitle2:S.phase==='dealer'?'Dealer plays':'Your move',playAppName:view(resApp).name,
+      dealerCards,playerCards,dealerLabel:hide?'Dealer shows '+(S.dealer[0]?this.total([S.dealer[0]]):''):'Dealer '+this.total(S.dealer),playerLabel:pt,
+      centerText:S.phase==='dealer'?'Dealer plays':pt>=17?'Stand, or one more?':'Hit or stand',
+      confetti:conf,stakeShort:f(S.stake),winLine:S.stake>=this.rem(resApp)/2?'Big hand.':'Nicely played.',winEquiv:'That is '+this.equiv(S.stake)+' added to '+view(resApp).name+'.',playLeftFmt:f(resRem),
+      loseLine:resRem<=0?'That was everything.':'That hand is spent.',loseEquiv:resRem<=0?view(resApp).name+' is locked until 6:00 am. Tomorrow starts fresh.':'Taken from '+view(resApp).name+'. Spent for today, and tomorrow starts fresh.',
+      resDone:()=>this.go('play'),
+      coolOpts,coolSet:!!S.cool,coolLabel:S.cool||'',
+      themes:[['dark','Dark'],['light','Light']].map(([k,l])=>({label:l,go:()=>this.setState({thO:k}),style:"height:34px;padding:0 14px;border:0;border-radius:99px;cursor:pointer;font:600 13px 'Geist';"+(th===k?'background:var(--acc);color:var(--onAcc)':'background:none;color:var(--mute2)')})),
+      toggles:[tg('remind','Heads up alerts','At 15 minutes left on any app'),tg('shield','Lock apps at limit',A?'Display over other apps':'Screen Time shield'),tg('warn','Confirm before committing all','Extra tap when committing everything')].slice(0,3),
+      goPermCheck:()=>this.setState({screen:'permCheck',fromSet:true}),permSummary:allOk?'All granted':pdefs.filter(d=>P[d[0]]!==true).length+' to review',permSumColor:allOk?'var(--mute2)':'var(--neg)',
+      adminSub:adminOn?'On. Turning it off takes a 24 hour wait.':'Off. Tap to turn on.',
+      acctTitle:S.acct?S.handle:'Create account',acctSub:S.acct?'Signed in. Used for results, the pool and friends.':'Only needed to play, join the pool and follow friends.',acctRow:()=>this.go(S.acct?'play':'playIntro'),
+      cycleCap:()=>this.setState({cap:{1:3,3:5,5:0,0:1}[S.cap]}),capLabel:S.cap?S.cap+' per day':'No limit'
+    };
+  }
+}
+</script>
+</body>
+</html>

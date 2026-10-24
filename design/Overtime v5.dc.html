@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:#7a5c1f}a:hover{color:#5e4716}</style>
+</helmet>
+<div style="font-family:'Geist',sans-serif;color:{{ c.ink }};background:{{ c.bg }};transition:background 240ms;padding:48px 52px 80px;display:flex;flex-direction:column;gap:56px;width:max-content;min-width:1400px">
+  <section id="t1" style="display:flex;flex-direction:column;gap:30px">
+    <div style="display:flex;align-items:flex-end;gap:40px">
+      <div><div style="font:italic 400 64px/1 'Instrument Serif';letter-spacing:0;color:{{ c.acc }}">overtime</div><div style="font:400 16px/1.5 'Geist';color:{{ c.mute }};margin-top:10px;max-width:560px">A per-app screen time limiter in soft black and soft off-white. Settings sits behind the profile icon. The Apps tab is the blocker. The Play tab is the optional card game: it needs an account and has its own stats, pool, friends and a visible pause. Both phones are live below, in dark and light, and every screen is laid out under them.</div></div>
+      <div style="display:flex;gap:10px"><div style="display:flex;background:{{ c.card }};border-radius:99px;padding:4px"><sc-for list="{{ themes }}" as="p" hint-placeholder-count="2"><button onClick="{{ p.go }}" style="{{ p.style }}">{{ p.label }}</button></sc-for></div><div style="display:flex;background:{{ c.card }};border-radius:99px;padding:4px"><sc-for list="{{ plats }}" as="p" hint-placeholder-count="2"><button onClick="{{ p.go }}" style="{{ p.style }}">{{ p.label }}</button></sc-for></div><div style="display:flex;align-items:center;gap:9px;background:{{ c.card }};border-radius:99px;padding:4px 16px 4px 14px;height:46px;box-sizing:border-box"><sc-for list="{{ swatches }}" as="s" hint-placeholder-count="6"><button title="{{ s.name }}" aria-label="{{ s.name }}" onClick="{{ s.go }}" style="{{ s.style }}"></button></sc-for><span style="font:600 13px 'Geist';color:{{ c.mute }};margin-left:4px;min-width:66px">{{ accentName }}</span></div></div>
+    </div>
+    <div style="display:flex;gap:56px;align-items:flex-start">
+      <div style="display:flex;flex-direction:column;gap:12px"><div style="font:600 13px 'Geist';color:{{ c.mute }}">iOS, live. Start at welcome.</div><dc-import name="Phone5" platform="ios" theme="{{ theme }}" accent="{{ accent }}" start="splash" hint-size="408px,862px"></dc-import></div>
+      <div style="display:flex;flex-direction:column;gap:12px"><div style="font:600 13px 'Geist';color:{{ c.mute }}">Android, live. Start at home.</div><dc-import name="Phone5" platform="android" theme="{{ theme }}" accent="{{ accent }}" start="home" hint-size="408px,862px"></dc-import></div>
+    </div>
+  </section>
+
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+    <section style="display:flex;flex-direction:column;gap:22px">
+      <div style="font:italic 400 32px 'Instrument Serif';letter-spacing:-.015em">{{ g.title }}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:28px;max-width:1500px">
+        <sc-for list="{{ g.shots }}" as="s" hint-placeholder-count="6">
+          <div id="{{ s.id }}" style="display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px">
+            <div style="display:flex;align-items:baseline;gap:8px"><span style="font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:{{ c.ink }};color:{{ c.bg }};border-radius:5px">{{ s.id }}</span><span style="font:600 13px 'Geist'">{{ s.label }}</span></div>
+            <div style="width:253px;height:534px;position:relative"><div style="transform:scale(.62);transform-origin:top left;position:absolute;left:0;top:0;width:408px;height:862px"><dc-import name="Phone5" platform="{{ platform }}" theme="{{ theme }}" accent="{{ accent }}" start="{{ s.start }}" hint-size="408px,862px"></dc-import></div></div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { platform: 'ios', theme: 'dark', accent: 'champagne' };
+  renderVals() {
+    const p = this.state.platform, th = this.state.theme, dk = th === 'dark';
+    const PRE = {champagne:['Champagne',['#d9c58f','#e6d7ac','#f1e7c9','#a8935f','#17160f'],['#8a6a28','#7a5c1f','#e9dcb8','#5e4716','#ffffff']],sage:['Sage',['#9fc3a8','#b5d3bc','#d7e8db','#6f9a7b','#101a13'],['#3f6b4f','#365d45','#cfe2d5','#284536','#ffffff']],clay:['Clay',['#e3a08a','#edb7a5','#f5d6cb','#b87360','#1f0f0a'],['#b0533a','#9c452e','#f1cabd','#7d3523','#ffffff']],sky:['Sky',['#8fb4d9','#a9c7e4','#cfe0f0','#6489ae','#0c1520'],['#2f5f8f','#285381','#c6d9ec','#1c3f62','#ffffff']],lavender:['Lavender',['#b6a8dc','#c8bde8','#e0d9f3','#8a7bb8','#15112a'],['#5b4a96','#4f4086','#d8d0ee','#3b2e6b','#ffffff']],ink:['Ink',['#e8e6e1','#e8e6e1','#cdcbc6','#a09e99','#151515'],['#1d1c1a','#1d1c1a','#cdc9c0','#3a3835','#f8f6f2']]}, ak = this.state.accent, ar = PRE[ak][dk ? 1 : 2];
+    const c = dk ? { bg:'#101010', ink:'#e8e6e1', mute:'#a09e99', acc:ar[0], card:'#212121', on:ar[4] } : { bg:'#e8e5df', ink:'#1d1c1a', mute:'#625f5a', acc:ar[0], card:'#f8f6f2', on:ar[4] };
+    const seg = (on) => "height:38px;padding:0 20px;border:0;border-radius:99px;cursor:pointer;font:600 14px 'Geist';" + (on ? 'background:' + c.acc + ';color:' + c.on : 'background:none;color:' + c.mute);
+    const mk = (list, n0) => list.map(([start, label], i) => ({ id: n0 + i, start, label }));
+    const onbList = [['splash','Welcome: orbit'],['splash2','Welcome: quiet'],['intro1','Per-app limits'],['intro2','Optional twist'],['limit','Default limit'],['apps','Pick apps'],['appLimits','Tune each app'],['essentials','Always available'],['permIntro','Permissions: overview'],['permUsage','Permission: screen time'],['permOverlay','Permission: display over apps'],['permAdmin','Permission: uninstall protection'],['permNotif','Permission: alerts'],['permCheck','Permissions: check'],['ready','Ready']].filter(([s]) => p === 'android' || s !== 'permOverlay');
+    const onb = mk(onbList, 1);
+    let n = onbList.length + 1;
+    const apps = mk([['home','Apps dashboard'],['app','App detail and limit'],['warn','15 minutes left'],['locked','App locked']], n); n += apps.length;
+    const play = mk([['playIntro','Play: intro'],['account','Create account'],['play','Play: overview and pause'],['playpool','Play: pool and board'],['playfriends','Play: friends'],['friend','Friend profile'],['bet','Hand: commit'],['hand','Hand: your move'],['win','Bonus minutes'],['lose','Spent'],['cooloff','Pause play']], n); n += play.length;
+    const set = mk([['settings','Settings']], n);
+    return {
+      platform: p,
+      plats: [['ios','iOS'],['android','Android']].map(([k, l]) => ({ label: l, go: () => this.setState({ platform: k }), style: seg(p === k) })),
+      themes: [['dark','Dark'],['light','Light']].map(([k, l]) => ({ label: l, go: () => this.setState({ theme: k }), style: seg(th === k) })),
+      c, theme: th, accent: ak, accentName: PRE[ak][0],
+      swatches: Object.keys(PRE).map(k => { const col = PRE[k][dk ? 1 : 2][0], on = k === ak; return { name: PRE[k][0], go: () => this.setState({ accent: k }), style: 'width:26px;height:26px;border-radius:99px;border:0;padding:0;cursor:pointer;background:' + col + ';box-shadow:' + (on ? '0 0 0 2px ' + c.card + ',0 0 0 4px ' + col : 'none') + ';transition:box-shadow 160ms' }; }),
+      groups: [{ title: 'Onboarding', shots: onb }, { title: 'Apps (the blocker)', shots: apps }, { title: 'Play (optional, needs an account)', shots: play }, { title: 'Settings', shots: set }]
+    };
+  }
+}
+</script>
+</body>
+</html>
