@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,100..900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:#D3352B}a:hover{color:#8F1F18}</style>
+</helmet>
+<div style="font-family:'Archivo',sans-serif;color:{{ c.ink }};background:{{ c.bg }};transition:background 240ms;padding:48px 52px 80px;display:flex;flex-direction:column;gap:56px;width:max-content;min-width:1400px">
+  <section id="t1" style="display:flex;flex-direction:column;gap:30px">
+    <div style="display:flex;align-items:flex-end;gap:40px">
+      <div><div style="font:900 46px/1 'Archivo';font-stretch:112%;letter-spacing:-.02em;color:{{ c.acc }}">Overtime Mart</div><div style="font:400 16px/1.5 'Archivo';color:{{ c.mute }};margin-top:10px;max-width:560px">Overtime Mart: a per-app screen time limiter where your day prints as a receipt. Three games (blackjack, mines, coin flip), per-app analytics, dark and light, iOS and Android, five accents. </div></div>
+      <div style="display:flex;gap:10px"><div style="display:flex;background:{{ c.card }};border-radius:99px;padding:4px"><sc-for list="{{ themes }}" as="p" hint-placeholder-count="2"><button onClick="{{ p.go }}" style="{{ p.style }}">{{ p.label }}</button></sc-for></div><div style="display:flex;background:{{ c.card }};border-radius:99px;padding:4px"><sc-for list="{{ plats }}" as="p" hint-placeholder-count="2"><button onClick="{{ p.go }}" style="{{ p.style }}">{{ p.label }}</button></sc-for></div><div style="display:flex;align-items:center;gap:9px;background:{{ c.card }};border-radius:99px;padding:4px 16px 4px 14px;height:46px;box-sizing:border-box"><sc-for list="{{ swatches }}" as="s" hint-placeholder-count="6"><button title="{{ s.name }}" aria-label="{{ s.name }}" onClick="{{ s.go }}" style="{{ s.style }}"></button></sc-for><span style="font:600 13px 'Archivo';color:{{ c.mute }};margin-left:4px;min-width:66px">{{ accentName }}</span></div></div>
+    </div>
+    <div style="display:flex;gap:56px;align-items:flex-start">
+      <div style="display:flex;flex-direction:column;gap:12px"><div style="font:600 13px 'Archivo';color:{{ c.mute }}">iOS, live. Start at welcome.</div><dc-import name="PhoneMart" platform="ios" theme="{{ theme }}" accent="{{ accent }}" start="splash" hint-size="408px,862px"></dc-import></div>
+      <div style="display:flex;flex-direction:column;gap:12px"><div style="font:600 13px 'Archivo';color:{{ c.mute }}">Android, live. Start at home.</div><dc-import name="PhoneMart" platform="android" theme="{{ theme }}" accent="{{ accent }}" start="home" hint-size="408px,862px"></dc-import></div>
+    </div>
+  </section>
+
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+    <section style="display:flex;flex-direction:column;gap:22px">
+      <div style="font:900 29px 'Archivo';font-stretch:112%;letter-spacing:-.015em">{{ g.title }}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:28px;max-width:1500px">
+        <sc-for list="{{ g.shots }}" as="s" hint-placeholder-count="6">
+          <div id="{{ s.id }}" style="display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px">
+            <div style="display:flex;align-items:baseline;gap:8px"><span style="font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:{{ c.ink }};color:{{ c.bg }};border-radius:5px">{{ s.id }}</span><span style="font:600 13px 'Archivo'">{{ s.label }}</span></div>
+            <div style="width:253px;height:534px;position:relative"><div style="transform:scale(.62);transform-origin:top left;position:absolute;left:0;top:0;width:408px;height:862px"><dc-import name="PhoneMart" platform="{{ platform }}" theme="{{ theme }}" accent="{{ accent }}" start="{{ s.start }}" hint-size="408px,862px"></dc-import></div></div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { platform: 'ios', theme: 'dark', accent: 'cherry' };
+  renderVals() {
+    const p = this.state.platform, th = this.state.theme, dk = th === 'dark';
+    const PRE = {cherry:['Cherry',['#EE4E42','#FF8076','#FFC9C3','#B83228','#ffffff'],['#D3352B','#B82A21','#F3B6B0','#8F1F18','#ffffff']],cobalt:['Cobalt',['#5B7BFF','#8AA2FF','#CFD9FF','#3A55D6','#ffffff'],['#2547D0','#1E3BB0','#C5D0F5','#172D8A','#ffffff']],mint:['Mint',['#4FD1A0','#7FE3BC','#C8F4E3','#2E9C75','#08241A'],['#12805B','#0E6B4B','#BFE6D8','#0A4F38','#ffffff']],amber:['Amber',['#F2B23A','#F6C86A','#FBE3B0','#B98417','#241702'],['#9A6A06','#855A05','#EED9A8','#6A4803','#ffffff']],ink:['Ink',['#F1EEE7','#F1EEE7','#CFCBC1','#9B978D','#101010'],['#101010','#101010','#CFCBC1','#3A3733','#F1EEE7']]}, ak = this.state.accent, ar = PRE[ak][dk ? 1 : 2];
+    const c = dk ? { bg:'#0A0A0A', ink:'#F1EEE7', mute:'#A8A49B', acc:ar[0], card:'#1D1D1D', on:ar[4] } : { bg:'#E7E3DA', ink:'#101010', mute:'#5E5B54', acc:ar[0], card:'#FAF8F3', on:ar[4] };
+    const seg = (on) => "height:38px;padding:0 20px;border:0;border-radius:99px;cursor:pointer;font:600 14px 'Archivo';" + (on ? 'background:' + c.acc + ';color:' + c.on : 'background:none;color:' + c.mute);
+    const mk = (list, n0) => list.map(([start, label], i) => ({ id: n0 + i, start, label }));
+    const onbList = [['splash','Welcome'],['intro1','Per-app limits'],['intro2','Optional twist'],['limit','Default limit'],['apps','Pick apps'],['appLimits','Tune each app'],['essentials','Always available'],['permIntro','Permissions: overview'],['permUsage','Permission: screen time'],['permOverlay','Permission: display over apps'],['permAdmin','Permission: uninstall protection'],['permNotif','Permission: alerts'],['permCheck','Permissions: check'],['ready','Boarding pass']].filter(([s]) => p === 'android' || s !== 'permOverlay');
+    const onb = mk(onbList, 1);
+    let n = onbList.length + 1;
+    const apps = mk([['home','Apps dashboard'],['app','App detail and limit'],['warn','15 minutes left'],['locked','App locked'],['insights','Insights'],['share','Share: today'],['shareLife','Share: lifetime'],['sharePlay','Share: play']], n); n += apps.length;
+    const play = mk([['playIntro','Play: intro'],['account','Create account'],['play','Play: overview and pause'],['playpool','Play: pool and board'],['playfriends','Play: friends'],['scan','Scan to follow'],['scanFound','Scan: found'],['mycode','My code'],['friend','Friend profile'],['games','Choose a game'],['bet','Place order'],['hand','Blackjack: your move'],['mines','Mines'],['flip','Coin flip'],['drop','Ball drop'],['win','Result: paid'],['lose','Result: void'],['cooloff','Pause play']], n); n += play.length;
+    const set = mk([['settings','Settings']], n);
+    return {
+      platform: p,
+      plats: [['ios','iOS'],['android','Android']].map(([k, l]) => ({ label: l, go: () => this.setState({ platform: k }), style: seg(p === k) })),
+      themes: [['dark','Dark'],['light','Light']].map(([k, l]) => ({ label: l, go: () => this.setState({ theme: k }), style: seg(th === k) })),
+      c, theme: th, accent: ak, accentName: PRE[ak][0],
+      swatches: Object.keys(PRE).map(k => { const col = PRE[k][dk ? 1 : 2][0], on = k === ak; return { name: PRE[k][0], go: () => this.setState({ accent: k }), style: 'width:26px;height:26px;border-radius:99px;border:0;padding:0;cursor:pointer;background:' + col + ';box-shadow:' + (on ? '0 0 0 2px ' + c.card + ',0 0 0 4px ' + col : 'none') + ';transition:box-shadow 160ms' }; }),
+      groups: [{ title: 'Onboarding', shots: onb }, { title: 'Apps (the blocker)', shots: apps }, { title: 'Play (optional, needs an account)', shots: play }, { title: 'Settings', shots: set }]
+    };
+  }
+}
+</script>
+</body>
+</html>

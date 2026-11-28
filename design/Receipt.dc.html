@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,100..900&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+<style>
+@keyframes dealR{from{opacity:0;transform:translateY(-22px) rotate(-5deg)}to{opacity:1;transform:none}}
+@keyframes stampR{0%{opacity:0;transform:rotate(-12deg) scale(1.6)}60%{opacity:1;transform:rotate(-12deg) scale(.95)}100%{opacity:1;transform:rotate(-12deg) scale(1)}}
+@keyframes printR{from{transform:translateY(-40px);opacity:.2}to{transform:none;opacity:1}}
+@keyframes popR{0%{opacity:0;transform:scale(.93)}60%{transform:scale(1.03)}100%{opacity:1;transform:none}}
+button{font-family:'Archivo',sans-serif}
+a{color:#EE4E42}a:hover{color:#B83228}
+@media (prefers-reduced-motion:reduce){*{animation-duration:1ms!important}}
+</style>
+</helmet>
+<div style="{{ root }}">
+  <div style="margin-bottom:22px"><div style="font:900 52px/1 'Archivo';font-stretch:125%;letter-spacing:-.03em;text-transform:uppercase">Receipt<span style="color:var(--acc)">.</span></div><div style="font:500 18px/1.4 'Archivo';margin-top:8px;max-width:620px;color:var(--mute)">Every day prints a receipt of where your time went. Put the total in play and it gets stamped PAID (doubled) or VOID.</div></div>
+  <div style="display:flex;gap:24px;align-items:flex-start">
+
+  <div style="{{ phone }}" data-screen-label="Receipt: Home">
+    <div style="height:38px;display:flex;justify-content:space-between;align-items:center;padding:6px 26px 0;font:700 14px 'Archivo'"><span>9:41</span><i class="ph-fill ph-battery-high" style="font-size:18px"></i></div>
+    <div style="padding:6px 22px 0">
+      <div style="{{ paper }};animation:printR 600ms cubic-bezier(.23,1,.32,1) both">
+        <div style="text-align:center;font:600 11px/1.5 'JetBrains Mono';letter-spacing:.1em"><div style="font:900 20px 'Archivo';font-stretch:125%;letter-spacing:.02em">STUB MART</div>DAILY TIME RECEIPT<br>TUE 28 NOV . 09:41</div>
+        <div style="border-top:2px dashed var(--tkInk);margin:12px 0 8px;opacity:.5"></div>
+        <sc-for list="{{ items }}" as="i" hint-placeholder-count="4"><div style="display:flex;align-items:baseline;gap:6px;font:600 13px 'JetBrains Mono';padding:5px 0;opacity:{{ i.op }}"><span>{{ i.name }}</span><span style="flex:1;border-bottom:2px dotted var(--tkInk);opacity:.35;transform:translateY(-3px)"></span><span>{{ i.used }}</span></div></sc-for>
+        <div style="border-top:2px dashed var(--tkInk);margin:8px 0;opacity:.5"></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end"><div style="font:600 11px 'JetBrains Mono';letter-spacing:.1em">TIME LEFT</div><div style="font:900 44px/1 'Archivo';letter-spacing:-.04em;white-space:nowrap">1h 36m</div></div>
+        <div style="margin-top:14px;height:34px;background:repeating-linear-gradient(90deg,var(--tkInk) 0 2px,transparent 2px 4px,var(--tkInk) 4px 5px,transparent 5px 8px)"></div>
+        <div style="text-align:center;font:600 10px 'JetBrains Mono';letter-spacing:.1em;margin-top:8px;padding-bottom:12px">THANK YOU. 6 DAYS UNDER BUDGET.</div>
+      </div>
+    </div>
+    <div style="position:absolute;left:18px;right:18px;bottom:22px;display:flex;gap:10px"><button style="flex:1;height:56px;border-radius:99px;border:0;background:var(--acc);color:var(--onAcc);font:900 17px 'Archivo';cursor:pointer" style-active="transform:scale(.97)">Double the total</button><div style="width:56px;height:56px;border-radius:50%;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--mute)"><i class="ph-bold ph-hand-palm"></i></div></div>
+  </div>
+
+  <div style="{{ phone }}" data-screen-label="Receipt: Commit">
+    <div style="height:38px;display:flex;justify-content:space-between;align-items:center;padding:6px 26px 0;font:700 14px 'Archivo'"><span>9:41</span><i class="ph-fill ph-battery-high" style="font-size:18px"></i></div>
+    <div style="padding:6px 22px 0">
+      <div style="font:900 27px/1.05 'Archivo';font-stretch:112%;letter-spacing:-.03em">Add to the<br>order?</div>
+      <div style="display:flex;gap:8px;margin-top:16px"><sc-for list="{{ apps }}" as="a" hint-placeholder-count="3"><button onClick="{{ a.go }}" style="{{ a.style }}">{{ a.name }}</button></sc-for></div>
+      <div style="{{ paper }};margin-top:20px">
+        <div style="text-align:center;font:900 16px 'Archivo';font-stretch:125%;letter-spacing:.04em">PLAY ORDER</div>
+        <div style="border-top:2px dashed var(--tkInk);margin:10px 0 8px;opacity:.5"></div>
+        <div style="display:flex;align-items:baseline;gap:6px;font:600 13px 'JetBrains Mono';padding:4px 0"><span>{{ appName }} x {{ pctLabel }}</span><span style="flex:1;border-bottom:2px dotted var(--tkInk);opacity:.35"></span><span>{{ stakeFmt }}</span></div>
+        <div style="display:flex;align-items:baseline;gap:6px;font:600 13px 'JetBrains Mono';padding:4px 0"><span>IF PAID</span><span style="flex:1;border-bottom:2px dotted var(--tkInk);opacity:.35"></span><span style="color:var(--acc)">+{{ stakeFmt }}</span></div>
+        <div style="display:flex;align-items:baseline;gap:6px;font:600 13px 'JetBrains Mono';padding:4px 0"><span>IF VOID</span><span style="flex:1;border-bottom:2px dotted var(--tkInk);opacity:.35"></span><span>-{{ stakeFmt }}</span></div>
+        <div style="border-top:2px dashed var(--tkInk);margin:8px 0;opacity:.5"></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end"><div style="font:600 11px 'JetBrains Mono';letter-spacing:.1em">IF PAID, {{ appName }} HAS</div><div style="font:900 38px/1 'Archivo';letter-spacing:-.04em">{{ totalPaid }}</div></div>
+        <div style="margin-top:12px;height:26px;background:repeating-linear-gradient(90deg,var(--tkInk) 0 2px,transparent 2px 4px,var(--tkInk) 4px 5px,transparent 5px 8px);margin-bottom:12px"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px"><sc-for list="{{ pcts }}" as="p" hint-placeholder-count="3"><button onClick="{{ p.go }}" style="{{ p.style }}">{{ p.label }}</button></sc-for></div>
+    </div>
+    <div style="position:absolute;left:18px;right:18px;bottom:22px"><button style="width:100%;height:56px;border-radius:99px;border:0;background:var(--acc);color:var(--onAcc);font:900 17px 'Archivo';cursor:pointer" style-active="transform:scale(.97)">Deal the hand</button><div style="text-align:center;font:500 12px 'Archivo';color:var(--mute);margin-top:8px">Minutes only. No money involved.</div></div>
+  </div>
+
+  <div style="{{ phone }}" data-screen-label="Receipt: Hand">
+    <div style="height:38px;display:flex;justify-content:space-between;align-items:center;padding:6px 26px 0;font:700 14px 'Archivo'"><span>9:41</span><i class="ph-fill ph-battery-high" style="font-size:18px"></i></div>
+    <div style="padding:6px 16px 0">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:0 6px"><div style="font:900 21px 'Archivo';font-stretch:112%;letter-spacing:-.02em">Your move</div><div style="background:var(--acc);color:var(--onAcc);border-radius:99px;padding:7px 12px;font:700 12px 'JetBrains Mono'">19m in play</div></div>
+      <div style="margin-top:12px;border-radius:24px;background:var(--tbl);border:1px solid #2B2926;height:470px;box-sizing:border-box;padding:22px 12px 18px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;color:#F1EEE7">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="font:700 12px 'JetBrains Mono';color:#A8A49B">{{ dealerLabel }}</div><div style="display:flex;gap:8px"><sc-for list="{{ dealerCards }}" as="c" hint-placeholder-count="2"><div style="{{ c.style }}">{{ c.rank }}<div style="font-size:18px;line-height:1">{{ c.suit }}</div></div></sc-for></div></div>
+        <div style="font:800 13px 'Archivo';color:var(--acc);text-transform:uppercase;letter-spacing:.06em">{{ statusText }}</div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="display:flex;gap:8px"><sc-for list="{{ playerCards }}" as="c" hint-placeholder-count="2"><div style="{{ c.style }}">{{ c.rank }}<div style="font-size:18px;line-height:1">{{ c.suit }}</div></div></sc-for></div><div style="font:700 14px 'JetBrains Mono';background:#000;border-radius:99px;padding:5px 14px">{{ playerLabel }}</div></div>
+      </div>
+      <sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px"><button onClick="{{ hit }}" style="height:56px;border-radius:99px;border:0;background:var(--acc);color:var(--onAcc);font:900 17px 'Archivo';cursor:pointer" style-active="transform:scale(.96)">Hit</button><button onClick="{{ stand }}" style="height:56px;border-radius:99px;border:1.5px solid var(--ink);background:none;color:var(--ink);font:900 17px 'Archivo';cursor:pointer" style-active="transform:scale(.96)">Stand</button></div></sc-if>
+      <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}"><button onClick="{{ again }}" style="width:100%;height:56px;margin-top:14px;border-radius:99px;border:1.5px solid var(--ink);background:none;color:var(--ink);font:800 16px 'Archivo';cursor:pointer">Reset demo hand</button></sc-if>
+    </div>
+  </div>
+
+  <div style="{{ phone }}" data-screen-label="Receipt: Result">
+    <div style="height:38px;display:flex;justify-content:space-between;align-items:center;padding:6px 20px 0;font:700 14px 'Archivo'"><span style="padding-left:6px">9:41</span><div style="display:flex;gap:4px"><sc-for list="{{ toggles }}" as="t" hint-placeholder-count="2"><button onClick="{{ t.go }}" style="{{ t.style }}">{{ t.label }}</button></sc-for></div></div>
+    <div style="padding:14px 22px 0">
+      <div style="{{ paper }};position:relative;animation:printR 600ms cubic-bezier(.23,1,.32,1) both">
+        <div style="text-align:center;font:900 16px 'Archivo';font-stretch:125%;letter-spacing:.04em">RECEIPT 0412</div>
+        <div style="border-top:2px dashed var(--tkInk);margin:10px 0 8px;opacity:.5"></div>
+        <div style="display:flex;align-items:baseline;gap:6px;font:600 13px 'JetBrains Mono';padding:4px 0"><span>INSTAGRAM</span><span style="flex:1;border-bottom:2px dotted var(--tkInk);opacity:.35"></span><span style="{{ strike }}">19m</span></div>
+        <div style="display:flex;align-items:baseline;gap:6px;font:600 13px 'JetBrains Mono';padding:4px 0"><span>{{ resWord }}</span><span style="flex:1;border-bottom:2px dotted var(--tkInk);opacity:.35"></span><span>{{ resDelta }}</span></div>
+        <div style="border-top:2px dashed var(--tkInk);margin:8px 0;opacity:.5"></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:42px"><div style="font:600 11px 'JetBrains Mono';letter-spacing:.1em">TOTAL</div><div style="font:900 44px/1 'Archivo';letter-spacing:-.04em">{{ resTotal }}</div></div>
+        <div style="{{ stamp }}">{{ stampText }}</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font:700 12px 'JetBrains Mono';letter-spacing:.14em;color:var(--mute);margin-top:22px">{{ resLabel }}</div>
+        <div style="font:900 72px/1 'Archivo';font-stretch:108%;letter-spacing:-.05em;margin-top:4px;animation:popR 520ms cubic-bezier(.23,1,.32,1) both;color:{{ bigColor }}">{{ resBig }}</div>
+        <div style="font:900 22px/1.15 'Archivo';margin-top:8px">{{ resTitle }}</div>
+        <div style="font:500 14px/1.5 'Archivo';color:var(--mute);margin:6px auto 0;max-width:260px">{{ resBody }}</div>
+      </div>
+    </div>
+    <div style="position:absolute;left:18px;right:18px;bottom:22px;display:grid;grid-template-columns:1fr 1.5fr;gap:10px"><button style="height:56px;border-radius:99px;border:1px solid var(--line2);background:none;color:var(--ink);font:800 15px 'Archivo';cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px"><i class="ph-bold ph-share-network"></i>Share receipt</button><button style="height:56px;border-radius:99px;border:0;background:var(--acc);color:var(--onAcc);font:900 16px 'Archivo';cursor:pointer">Back to today</button></div>
+  </div>
+
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1560,&quot;height&quot;:860},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;default&quot;:&quot;dark&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+class Component extends DCLogic {
+  state = { p:[['9','♥'],['7','♠']], d:[['K','♦'],['7','♣']], rev:false, res:null, view:'win', pct:.5, app:0 };
+  hit(){ const s=this.state; if(s.res||s.rev||s.p.length>2) return; this.setState({p:[...s.p,['5','♣']]}); setTimeout(()=>this.setState({res:'win',view:'win'}),750); }
+  stand(){ const s=this.state; if(s.res||s.rev) return; this.setState({rev:true}); setTimeout(()=>this.setState({res:'lose',view:'lose'}),900); }
+  again(){ this.setState({p:[['9','♥'],['7','♠']],rev:false,res:null}); }
+  tot(c){ let t=0,a=0; c.forEach(x=>{ if(x[0]==='A'){a++;t+=11;} else if('JQK'.includes(x[0])||x[0]==='10') t+=10; else t+=+x[0]; }); while(t>21&&a){t-=10;a--;} return t; }
+  zig(){ let p="0 0,100% 0,100% calc(100% - 8px)"; for(let i=24;i>=0;i--){ p+=","+(i*4)+"% "+(i%2?"calc(100% - 8px)":"100%"); } return "polygon("+p+")"; }
+  renderVals(){
+    const S=this.state, win=S.view==='win', th=this.props.theme||'dark', A=[['Instagram',19],['YouTube',52],['X',24]], cur=A[S.app], stake=Math.max(1,Math.round(cur[1]*S.pct));
+    const V=th==='light'?"--bg:#F1EEE7;--ink:#101010;--mute:#5E5B54;--line:#DCD8CE;--line2:#C9C4B8;--tk:#101010;--tkInk:#F1EEE7;--acc:#D3352B;--onAcc:#fff;--tbl:#171717;--neg:#B43A2F;":"--bg:#101010;--ink:#F1EEE7;--mute:#A8A49B;--line:#2B2926;--line2:#3A3733;--tk:#F1EEE7;--tkInk:#101010;--acc:#EE4E42;--onAcc:#fff;--tbl:#171717;--neg:#F0877D;";
+    const card=(c,i,hide)=>({rank:hide?'':c[0],suit:hide?'':c[1],style:"position:relative;width:64px;height:92px;box-sizing:border-box;border-radius:10px;padding:7px 9px;font:900 22px 'Archivo';box-shadow:0 10px 20px rgba(0,0,0,.5);animation:dealR 440ms cubic-bezier(.23,1,.32,1) both;animation-delay:"+(i*80)+"ms;"+(hide?"background:#101010;border:2px solid #F1EEE7;background-image:repeating-linear-gradient(45deg,rgba(238,78,66,.7) 0 2px,transparent 2px 9px)":"background:#F1EEE7;color:"+('♥♦'.includes(c[1])?'#D9392F':'#101010'))});
+    const hideD=!S.rev&&!S.res;
+    const pill=(on)=>"height:40px;padding:0 14px;white-space:nowrap;border-radius:99px;cursor:pointer;font:800 13px 'Archivo';border:1px solid "+(on?'var(--ink)':'var(--line2)')+";"+(on?'background:var(--ink);color:var(--bg)':'background:none;color:var(--ink)');
+    const pl={'0.25':'1/4','0.5':'1/2','1':'ALL'}[String(S.pct)];
+    return {
+      root:V+"width:1560px;box-sizing:border-box;padding:34px 30px 40px;background:"+(th==='light'?'#E7E3DA':'#0A0A0A')+";border-radius:36px;font-family:'Archivo',sans-serif;color:var(--ink)",
+      phone:"width:356px;height:716px;box-sizing:border-box;flex:none;background:var(--bg);border:8px solid #000;border-radius:46px;overflow:hidden;position:relative;color:var(--ink)",
+      paper:"background:var(--tk);color:var(--tkInk);padding:18px 18px 22px;clip-path:"+this.zig(),
+      items:[['INSTAGRAM','41m',1],['YOUTUBE','38m',1],['X','12m',1],['TIKTOK','45m',.45]].map(([name,used,op])=>({name,used,op})),
+      apps:A.map((a,i)=>({name:a[0],go:()=>this.setState({app:i}),style:pill(S.app===i)})),
+      appName:cur[0].toUpperCase(), pctLabel:pl, stakeFmt:stake+'m', totalPaid:(cur[1]+stake)+'m',
+      pcts:[[.25,'Quarter'],[.5,'Half'],[1,'All of it']].map(([p,l])=>({label:l,go:()=>this.setState({pct:p}),style:pill(S.pct===p)+";width:100%;height:46px"})),
+      dealerCards:S.d.map((c,i)=>card(c,i,hideD&&i===1)), playerCards:S.p.map((c,i)=>card(c,i,false)),
+      dealerLabel:hideD?'DEALER SHOWS K':'DEALER '+this.tot(S.d), playerLabel:this.tot(S.p),
+      statusText:S.res==='win'?'21. Paid.':S.res==='lose'?'16 vs 17':S.rev?'Dealer reveals':'Hit or stand?',
+      playing:!S.res&&!S.rev, done:!!S.res, hit:()=>this.hit(), stand:()=>this.stand(), again:()=>this.again(),
+      toggles:[['win','Win'],['lose','Lose']].map(([k,l])=>({label:l,go:()=>this.setState({view:k}),style:"height:26px;padding:0 10px;border-radius:99px;cursor:pointer;font:800 12px 'Archivo';border:1px solid var(--acc);"+(S.view===k?'background:var(--acc);color:var(--onAcc)':'background:none;color:var(--acc)')})),
+      strike:win?'':'text-decoration:line-through;opacity:.5', resWord:win?'BONUS':'VOIDED', resDelta:win?'+19m':'-19m', resTotal:win?'38m':'0m',
+      stamp:"position:absolute;right:16px;bottom:30px;border:4px solid var(--acc);color:var(--acc);font:900 28px 'Archivo';font-stretch:125%;letter-spacing:.06em;padding:0 12px;border-radius:8px;animation:stampR 420ms cubic-bezier(.23,1,.32,1) both",
+      stampText:win?'PAID':'VOID',
+      resLabel:win?'BONUS MINUTES':'SPENT', resBig:win?'+19m':'-19m', bigColor:win?'var(--acc)':'var(--neg)',
+      resTitle:win?'Stamped paid.':'Stamped void.', resBody:win?'Instagram now has 38 minutes. Keep the receipt.':'Those minutes are void for today. A fresh receipt prints tomorrow.'
+    };
+  }
+}
+</script>
+</body>
+</html>
